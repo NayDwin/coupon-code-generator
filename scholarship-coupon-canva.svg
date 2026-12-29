@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1420" viewBox="0 0 800 1420">
+  <rect width="800" height="1420" fill="#04141f"/>
+  <rect x="18" y="18" width="764" height="1384" rx="36" fill="none" stroke="#3ee06f" stroke-width="5"/>
+  <rect x="34" y="34" width="732" height="1352" rx="28" fill="none" stroke="#3ee06f" stroke-opacity="0.35" stroke-width="2"/>
+  
+  
+  <text x="400" y="238" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="600">Student Ambassador Exclusive</text>
+  <text x="400" y="300" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="900" letter-spacing="1">SCHOLARSHIP</text><text x="400" y="386" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="900" letter-spacing="1">COUPON</text>
+  <line x1="90" y1="502" x2="300" y2="502" stroke="#3ee06f" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+  <line x1="500" y1="502" x2="710" y2="502" stroke="#3ee06f" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+  <circle cx="400" cy="502" r="76" fill="#06202e" stroke="#3ee06f" stroke-width="4"/>
+  <text x="400" y="524" text-anchor="middle" fill="#3ee06f" font-size="64">★</text>
+  <text x="400" y="662" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">This certifies that the holder of this coupon is</text><text x="400" y="696" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">eligible to receive a full scholarship toward any</text><text x="400" y="730" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">selected beginner course provided on the education</text><text x="400" y="764" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">platform.</text>
+  <text x="400" y="868" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="800">SA Name</text>
+  <rect x="110" y="904" width="580" height="104" rx="28" fill="#06202e" stroke="#3ee06f" stroke-width="4"/>
+  <text x="400" y="972" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">SA-XXXX</text>
+  <text x="255" y="1098" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Valid Until</text>
+  <text x="255" y="1140" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="28">31 Dec 2026</text>
+  <line x1="400" y1="1064" x2="400" y2="1150" stroke="#3ee06f" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="545" y="1098" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Upload at</text>
+  <text x="545" y="1140" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="28">www.example.com</text>
+  <text x="400" y="1198" text-anchor="middle" fill="#3ee06f" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Terms &amp; Conditions</text>
+  <text x="400" y="1254" text-anchor="middle" fill="#cfe8d8" font-family="Arial, Helvetica, sans-serif" font-size="20">This coupon is valid for redemption until the expiry date.</text><text x="400" y="1282" text-anchor="middle" fill="#cfe8d8" font-family="Arial, Helvetica, sans-serif" font-size="20">Non-exchangeable for cash or other benefits.</text>
+  <text x="400" y="1352" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">@yourbrand</text>
+</svg>

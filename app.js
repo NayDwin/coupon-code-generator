@@ -118,6 +118,7 @@ const el = {
   schFooter: document.getElementById('schFooter'),
   schAccent: document.getElementById('schAccent'),
   exportCanvaSvgBtn: document.getElementById('exportCanvaSvgBtn'),
+  exportToCanvaBtn: document.getElementById('exportToCanvaBtn'),
   exportCanvaCsvBtn: document.getElementById('exportCanvaCsvBtn'),
   downloadSchPngBtn: document.getElementById('downloadSchPngBtn'),
   downloadSchJpegBtn: document.getElementById('downloadSchJpegBtn'),
@@ -906,6 +907,13 @@ function bindEvents() {
   el.brandNameInput.addEventListener('input', () => { state.brand.name = el.brandNameInput.value.trim(); saveBrand(); });
   el.logoSizeRange.addEventListener('input', () => { state.brand.logoSize = Number(el.logoSizeRange.value); saveBrand(); });
   el.formatBtns.forEach((b) => b.addEventListener('click', () => setFormat(b.dataset.format)));
+  el.exportToCanvaBtn.addEventListener('click', () => {
+    const rec = getActiveRecordForExport();
+    const svg = buildScholarshipSVG(rec, state.scholarship, state.brand);
+    downloadFile('scholarship-coupon-canva.svg', svg, 'image/svg+xml;charset=utf-8');
+    window.open('https://www.canva.com/brand', '_blank', 'noopener');
+    showToast('SVG downloaded — drop it into your Canva Brand Kit Graphics');
+  });
   el.exportCanvaSvgBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
     const svg = buildScholarshipSVG(rec, state.scholarship, state.brand);
