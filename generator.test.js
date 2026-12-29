@@ -159,7 +159,7 @@ test('exportToCanvaCSV creates Canva Bulk Create columns with readable values', 
   const canvaCsv = exportToCanvaCSV(batch);
   const lines = canvaCsv.split('\n');
   assert.equal(lines.length, 3);
-  assert.equal(lines[0], 'Coupon Code,Discount,Campaign Name,Expiry Date,Usage Terms,Status');
+  assert.equal(lines[0], 'Coupon Code,Discount,Campaign Name,Expiry Date,Usage Terms,Status,Subtitle,Title,SA Name,Valid Until,Upload At,Brand Name');
   assert.ok(lines[1].includes('30% OFF'));
   assert.ok(lines[1].includes('Valid until 2027-05-01'));
   assert.ok(lines[1].includes('Single use only'));

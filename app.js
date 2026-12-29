@@ -10,18 +10,33 @@ import {
   exportToTXT,
   buildVoucherSVG,
   buildCodeBadgeSVG,
+  buildScholarshipSVG,
 } from './generator.js';
 
 const STORAGE_KEY_HISTORY = 'voucherforge_history_v1';
 const STORAGE_KEY_THEME = 'voucherforge_theme_v1';
 const STORAGE_KEY_CARD_THEME = 'voucherforge_card_theme_v1';
 const STORAGE_KEY_BRAND = 'coupon_generator_brand_v1';
+const STORAGE_KEY_SCHOLARSHIP = 'coupon_generator_scholarship_v1';
 const PAGE_SIZE = 50;
 
 const state = {
   mode: 'standard',
   cardTheme: 'aurora',
   brand: { logoDataUrl: null, name: '', logoSize: 44 },
+  format: 'ticket',
+  scholarship: {
+    subtitle: 'Student Ambassador Exclusive',
+    title: 'SCHOLARSHIP COUPON',
+    description: 'This certifies that the holder of this coupon is eligible to receive a full scholarship toward any selected beginner course provided on the education platform.',
+    holderLabel: 'SA Name',
+    holderName: '',
+    validUntil: '31 Dec 2026',
+    uploadAt: 'www.example.com',
+    terms: 'This coupon is valid for redemption until the expiry date. To redeem, upload this entire image via the payment section on the platform. Non-exchangeable for cash or other benefits.',
+    footer: '@yourbrand',
+    accent: '#3ee06f',
+  },
   codes: [],
   selectedCodeId: null,
   filterStatus: 'all',
@@ -84,6 +99,23 @@ const el = {
   removeLogoBtn: document.getElementById('removeLogoBtn'),
   brandNameInput: document.getElementById('brandNameInput'),
   logoSizeRange: document.getElementById('logoSizeRange'),
+  formatBtns: document.querySelectorAll('.format-btn'),
+  scholarshipCard: document.getElementById('scholarshipCard'),
+  scholarshipFields: document.getElementById('scholarshipFields'),
+  schLogo: document.getElementById('schLogo'),
+  schBrand: document.getElementById('schBrand'),
+  schBadgeStar: document.getElementById('schBadgeStar'),
+  schBadgeLogo: document.getElementById('schBadgeLogo'),
+  schSubtitle: document.getElementById('schSubtitle'),
+  schTitle: document.getElementById('schTitle'),
+  schDesc: document.getElementById('schDesc'),
+  schLabel: document.getElementById('schLabel'),
+  schHolder: document.getElementById('schHolder'),
+  schValid: document.getElementById('schValid'),
+  schUpload: document.getElementById('schUpload'),
+  schTerms: document.getElementById('schTerms'),
+  schFooter: document.getElementById('schFooter'),
+  schAccent: document.getElementById('schAccent'),
 
   statTotal: document.getElementById('statTotal'),
   statActive: document.getElementById('statActive'),
@@ -257,6 +289,7 @@ function renderVoucherCard(record) {
     record.usageLimit > 1 ? `Up to ${record.usageLimit} uses` : 'Single use';
   el.cardCode.textContent = record.code;
   renderBarcode(record.code);
+  if (typeof renderScholarship === 'function' && el.scholarshipCard) renderScholarship();
 }
 
 function getFilteredCodes() {
@@ -582,6 +615,7 @@ function renderBrand() {
   el.cardBrandName.textContent = state.brand.name || '';
   el.removeLogoBtn.hidden = !state.brand.logoDataUrl;
   el.uploadLogoBtn.textContent = state.brand.logoDataUrl ? 'Change logo' : 'Upload logo';
+  renderScholarship();
 }
 function saveBrand() {
   try { localStorage.setItem(STORAGE_KEY_BRAND, JSON.stringify(state.brand)); } catch (e) { /* logo too large to save; keep for session */ }
@@ -621,6 +655,57 @@ function handleLogoFile(file) {
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
+}
+
+function renderScholarship() {
+  const f = state.scholarship;
+  const card = el.scholarshipCard;
+  if (!card) return;
+  card.style.setProperty('--sch-accent', f.accent || '#3ee06f');
+  el.schLogo.hidden = !state.brand.logoDataUrl;
+  if (state.brand.logoDataUrl) el.schLogo.src = state.brand.logoDataUrl;
+  el.schBadgeLogo.hidden = !state.brand.logoDataUrl;
+  el.schBadgeStar.hidden = Boolean(state.brand.logoDataUrl);
+  if (state.brand.logoDataUrl) el.schBadgeLogo.src = state.brand.logoDataUrl;
+  el.schBrand.textContent = state.brand.name || '';
+  document.getElementById('schSubtitleOut').textContent = f.subtitle;
+  document.getElementById('schTitleOut').textContent = f.title;
+  document.getElementById('schDescOut').textContent = f.description;
+  document.getElementById('schLabelOut').textContent = f.holderLabel;
+  document.getElementById('schHolderOut').textContent = f.holderName || el.cardCode.textContent || 'Name';
+  document.getElementById('schValidOut').textContent = f.validUntil;
+  document.getElementById('schUploadOut').textContent = f.uploadAt;
+  document.getElementById('schTermsOut').textContent = f.terms;
+  document.getElementById('schFooterOut').textContent = f.footer;
+}
+function saveScholarship() {
+  try { localStorage.setItem(STORAGE_KEY_SCHOLARSHIP, JSON.stringify(state.scholarship)); } catch (e) { /* ignore */ }
+  renderScholarship();
+}
+function loadScholarship() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHOLARSHIP) || 'null');
+    if (saved) state.scholarship = { ...state.scholarship, ...saved };
+  } catch (e) { /* ignore */ }
+  const f = state.scholarship;
+  el.schSubtitle.value = f.subtitle; el.schTitle.value = f.title; el.schDesc.value = f.description;
+  el.schLabel.value = f.holderLabel; el.schHolder.value = f.holderName; el.schValid.value = f.validUntil;
+  el.schUpload.value = f.uploadAt; el.schTerms.value = f.terms; el.schFooter.value = f.footer;
+  el.schAccent.value = f.accent || '#3ee06f';
+  renderScholarship();
+}
+function setFormat(format) {
+  state.format = format;
+  el.formatBtns.forEach((b) => b.classList.toggle('active', b.dataset.format === format));
+  el.voucherCard.hidden = format !== 'ticket';
+  el.scholarshipCard.hidden = format !== 'scholarship';
+  el.scholarshipFields.hidden = format !== 'scholarship';
+  renderScholarship();
+}
+function buildActiveCardSVG(rec) {
+  return state.format === 'scholarship'
+    ? buildScholarshipSVG(rec, state.scholarship, state.brand)
+    : buildVoucherSVG(rec, state.cardTheme, state.brand);
 }
 
 function downloadSvgAsPng(svgString, filename, width = 1600, height = 640) {
@@ -719,7 +804,7 @@ function bindEvents() {
 
   el.downloadSvgBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
-    const svg = buildVoucherSVG(rec, state.cardTheme, state.brand);
+    const svg = buildActiveCardSVG(rec);
     const filename = `${slugify(rec.code)}-coupon-card.svg`;
     downloadFile(filename, svg, 'image/svg+xml;charset=utf-8');
     showToast(`Downloaded ${filename}`);
@@ -735,9 +820,9 @@ function bindEvents() {
 
   el.downloadPngBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
-    const svg = buildVoucherSVG(rec, state.cardTheme, state.brand);
+    const svg = buildActiveCardSVG(rec);
     const filename = `${slugify(rec.code)}-coupon-card.png`;
-    downloadSvgAsPng(svg, filename, 1600, 640);
+    if (state.format === 'scholarship') downloadSvgAsPng(svg, filename, 1200, 2130); else downloadSvgAsPng(svg, filename, 1600, 640);
   });
 
   el.printCardBtn.addEventListener('click', () => window.print());
@@ -747,6 +832,9 @@ function bindEvents() {
   el.removeLogoBtn.addEventListener('click', () => { state.brand.logoDataUrl = null; saveBrand(); showToast('Brand logo removed'); });
   el.brandNameInput.addEventListener('input', () => { state.brand.name = el.brandNameInput.value.trim(); saveBrand(); });
   el.logoSizeRange.addEventListener('input', () => { state.brand.logoSize = Number(el.logoSizeRange.value); saveBrand(); });
+  el.formatBtns.forEach((b) => b.addEventListener('click', () => setFormat(b.dataset.format)));
+  const schMap = [[el.schSubtitle,'subtitle'],[el.schTitle,'title'],[el.schDesc,'description'],[el.schLabel,'holderLabel'],[el.schHolder,'holderName'],[el.schValid,'validUntil'],[el.schUpload,'uploadAt'],[el.schTerms,'terms'],[el.schFooter,'footer'],[el.schAccent,'accent']];
+  schMap.forEach(([node, key]) => node.addEventListener('input', () => { state.scholarship[key] = node.value; saveScholarship(); }));
 
   el.redeemForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -817,7 +905,7 @@ function bindEvents() {
     const slug = slugify(el.campaignName.value || 'coupons');
     downloadFile(
       `${slug}-canva-bulk.csv`,
-      exportToCanvaCSV(filtered),
+      exportToCanvaCSV(filtered, { ...state.scholarship, brandName: state.brand.name }),
       'text/csv;charset=utf-8'
     );
     showToast(`Downloaded Canva Bulk CSV (${filtered.length.toLocaleString()} codes)`);
@@ -878,6 +966,7 @@ function slugify(str) {
 // Initialize
 initTheme();
   loadBrand();
+  loadScholarship();
 loadHistory();
 bindEvents();
 applyPreset('flash');

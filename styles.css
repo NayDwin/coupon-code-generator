@@ -1275,3 +1275,31 @@ input[type="range"] {
 .brand-name-input { flex: 1 1 160px; min-width: 140px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font: inherit; font-size: 13px; }
 .logo-size-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
 .logo-size-label input[type="range"] { width: 90px; accent-color: var(--accent); }
+
+/* Scholarship coupon format */
+.format-toggle { display: inline-flex; gap: 6px; }
+.format-btn.active { background: var(--accent); color: #171204; }
+.scholarship-card { --sch-accent: #3ee06f; max-width: 420px; margin: 0 auto; aspect-ratio: 800/1420; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 30px 22px; border-radius: 26px; border: 3px solid var(--sch-accent); background: radial-gradient(at 50% 0%, rgba(62,224,111,.14), transparent 55%), linear-gradient(180deg,#06202e,#04141f 60%,#030d14); color: #e8f5ec; box-shadow: 0 0 24px rgba(62,224,111,.25); }
+.scholarship-card[hidden], .scholarship-fields[hidden] { display: none; }
+.sch-logo { max-height: 54px; max-width: 190px; object-fit: contain; }
+.sch-brand { font-weight: 800; letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+.sch-subtitle { color: var(--sch-accent); font-size: 19px; margin-top: 18px; }
+.sch-title { color: var(--sch-accent); font-size: 44px; line-height: 1.05; font-weight: 900; margin-top: 6px; text-transform: uppercase; }
+.sch-badge { width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--sch-accent); background: #06202e; display: grid; place-items: center; margin: 22px 0 6px; color: var(--sch-accent); font-size: 42px; }
+.sch-badge img { max-width: 64px; max-height: 52px; object-fit: contain; }
+.sch-desc { font-size: 15px; line-height: 1.45; margin: 14px 0 0; }
+.sch-label { color: var(--sch-accent); font-size: 30px; font-weight: 800; margin-top: 22px; }
+.sch-holder { width: 100%; border: 3px solid var(--sch-accent); border-radius: 18px; background: #06202e; padding: 16px 10px; font-size: 26px; font-weight: 700; color: #fff; margin-top: 10px; word-break: break-word; }
+.sch-meta { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 24px; }
+.sch-meta div { display: flex; flex-direction: column; gap: 4px; }
+.sch-meta div + div { border-left: 1px solid var(--sch-accent); }
+.sch-meta span { color: var(--sch-accent); }
+.sch-terms-title { color: var(--sch-accent); font-size: 20px; font-weight: 700; margin-top: 24px; }
+.sch-terms { font-size: 12.5px; line-height: 1.5; color: #cfe8d8; margin: 8px 0 0; }
+.sch-footer { margin-top: auto; padding-top: 16px; font-weight: 700; color: #fff; }
+.scholarship-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.scholarship-fields label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-muted); }
+.scholarship-fields input, .scholarship-fields textarea { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font: inherit; font-size: 13px; }
+.scholarship-fields input[type="color"] { padding: 2px; height: 36px; }
+
+.voucher-card[hidden] { display: none; }

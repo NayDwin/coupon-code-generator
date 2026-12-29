@@ -241,6 +241,10 @@
           <div class="panel voucher-studio">
             <div class="voucher-studio-head">
               <span class="label-xs">Coupon Design Preview</span>
+              <div class="format-toggle" role="group" aria-label="Coupon format">
+                <button type="button" class="btn btn-ghost btn-sm format-btn active" data-format="ticket">Ticket</button>
+                <button type="button" class="btn btn-ghost btn-sm format-btn" data-format="scholarship">Scholarship</button>
+              </div>
               <div class="theme-swatches" id="cardThemeSwatches" role="group" aria-label="Coupon card theme">
                 <button type="button" class="swatch active" data-card-theme="aurora" title="Aurora"></button>
                 <button type="button" class="swatch" data-card-theme="noir" title="Noir Gold"></button>
@@ -272,6 +276,37 @@
                 </button>
                 <div class="barcode" id="cardBarcode" aria-hidden="true"></div>
               </div>
+            </div>
+
+            <div class="scholarship-card" id="scholarshipCard" hidden>
+              <img class="sch-logo" id="schLogo" alt="Brand logo" hidden>
+              <div class="sch-brand" id="schBrand"></div>
+              <div class="sch-subtitle" id="schSubtitleOut"></div>
+              <div class="sch-title" id="schTitleOut"></div>
+              <div class="sch-badge"><span id="schBadgeStar">★</span><img id="schBadgeLogo" alt="" hidden></div>
+              <p class="sch-desc" id="schDescOut"></p>
+              <div class="sch-label" id="schLabelOut"></div>
+              <div class="sch-holder" id="schHolderOut"></div>
+              <div class="sch-meta">
+                <div><strong>Valid Until</strong><span id="schValidOut"></span></div>
+                <div><strong>Upload at</strong><span id="schUploadOut"></span></div>
+              </div>
+              <div class="sch-terms-title">Terms &amp; Conditions</div>
+              <p class="sch-terms" id="schTermsOut"></p>
+              <div class="sch-footer" id="schFooterOut"></div>
+            </div>
+
+            <div class="scholarship-fields" id="scholarshipFields" hidden>
+              <label>Subtitle <input type="text" id="schSubtitle"></label>
+              <label>Title <input type="text" id="schTitle"></label>
+              <label>Description <textarea id="schDesc" rows="3"></textarea></label>
+              <label>Holder label <input type="text" id="schLabel"></label>
+              <label>Holder name / code <input type="text" id="schHolder" placeholder="Leave empty to use coupon code"></label>
+              <label>Valid until <input type="text" id="schValid"></label>
+              <label>Upload at <input type="text" id="schUpload"></label>
+              <label>Terms <textarea id="schTerms" rows="3"></textarea></label>
+              <label>Footer <input type="text" id="schFooter"></label>
+              <label>Accent color <input type="color" id="schAccent" value="#3ee06f"></label>
             </div>
 
             <div class="brand-logo-bar">

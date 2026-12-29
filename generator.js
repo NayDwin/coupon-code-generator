@@ -403,7 +403,7 @@ export function exportToTXT(records) {
  * Exports a Canva Bulk Create–ready CSV with clean designer-friendly columns.
  * In Canva: Apps -> Bulk Create -> Upload CSV -> connect fields to text layers.
  */
-export function exportToCanvaCSV(records) {
+export function exportToCanvaCSV(records, extra = {}) {
   const headers = [
     'Coupon Code',
     'Discount',
@@ -411,6 +411,12 @@ export function exportToCanvaCSV(records) {
     'Expiry Date',
     'Usage Terms',
     'Status',
+    'Subtitle',
+    'Title',
+    'SA Name',
+    'Valid Until',
+    'Upload At',
+    'Brand Name',
   ];
   const rows = records.map((r) => {
     const expiryText = r.expiresAt ? `Valid until ${r.expiresAt}` : 'No expiration';
@@ -422,6 +428,12 @@ export function exportToCanvaCSV(records) {
       expiryText,
       usageText,
       r.status === 'redeemed' ? 'Redeemed' : 'Active',
+      extra.subtitle || '',
+      extra.title || '',
+      extra.holderName || r.code,
+      extra.validUntil || expiryText,
+      extra.uploadAt || '',
+      extra.brandName || '',
     ]
       .map(csvEscape)
       .join(',');
@@ -586,5 +598,70 @@ export function buildCodeBadgeSVG(record) {
   <text x="230" y="38" text-anchor="middle" fill="#4f46e5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="12" font-weight="800" letter-spacing="2">USE CODE • ${discount}</text>
   <text x="230" y="84" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="800" letter-spacing="2">${code}</text>
   ${barRects}
+</svg>`;
+}
+
+
+function wrapText(text, maxChars) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    if ((line + ' ' + w).trim().length > maxChars && line) { lines.push(line); line = w; }
+    else line = (line + ' ' + w).trim();
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export function buildScholarshipSVG(record, fields = {}, brand = null) {
+  const accent = fields.accent || '#3ee06f';
+  const subtitle = xmlEscape(fields.subtitle || 'Student Ambassador Exclusive');
+  const titleLines = wrapText((fields.title || 'SCHOLARSHIP COUPON').toUpperCase(), 14);
+  const descLines = wrapText(fields.description || '', 52);
+  const label = xmlEscape(fields.holderLabel || 'SA Name');
+  const holder = xmlEscape(fields.holderName || record.code || 'Name');
+  const valid = xmlEscape(fields.validUntil || '31 Dec 2026');
+  const upload = xmlEscape(fields.uploadAt || 'www.example.com');
+  const termLines = wrapText(fields.terms || '', 62);
+  const footer = xmlEscape(fields.footer || '');
+  const brandName = xmlEscape((brand && brand.name) || '');
+  const titleSvg = titleLines.map((l, i) => `<text x="400" y="${300 + i * 86}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="900" letter-spacing="1">${xmlEscape(l)}</text>`).join('');
+  const descY = 300 + titleLines.length * 86 + 190;
+  const descSvg = descLines.map((l, i) => `<text x="400" y="${descY + i * 34}" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">${xmlEscape(l)}</text>`).join('');
+  const labelY = descY + descLines.length * 34 + 70;
+  const termsY = labelY + 330;
+  const termSvg = termLines.map((l, i) => `<text x="400" y="${termsY + 56 + i * 28}" text-anchor="middle" fill="#cfe8d8" font-family="Arial, Helvetica, sans-serif" font-size="20">${xmlEscape(l)}</text>`).join('');
+  const logoSvg = brand && brand.logoDataUrl
+    ? `<image x="${400 - Math.round((brand.logoSize || 44) * 1.3)}" y="56" width="${Math.round((brand.logoSize || 44) * 2.6)}" height="${brand.logoSize || 44}" href="${brand.logoDataUrl}" preserveAspectRatio="xMidYMid meet"/>`
+    : '';
+  const badgeLogo = brand && brand.logoDataUrl
+    ? `<image x="352" y="${descY - 196}" width="96" height="72" href="${brand.logoDataUrl}" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="400" y="${descY - 138}" text-anchor="middle" fill="${accent}" font-size="64">★</text>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1420" viewBox="0 0 800 1420">
+  <rect width="800" height="1420" fill="#04141f"/>
+  <rect x="18" y="18" width="764" height="1384" rx="36" fill="none" stroke="${accent}" stroke-width="5"/>
+  <rect x="34" y="34" width="732" height="1352" rx="28" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
+  ${logoSvg}
+  ${brandName ? `<text x="400" y="${120 + (brand.logoSize || 44)}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="2">${brandName.toUpperCase()}</text>` : ''}
+  <text x="400" y="238" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="600">${subtitle}</text>
+  ${titleSvg}
+  <line x1="90" y1="${descY - 160}" x2="300" y2="${descY - 160}" stroke="${accent}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+  <line x1="500" y1="${descY - 160}" x2="710" y2="${descY - 160}" stroke="${accent}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+  <circle cx="400" cy="${descY - 160}" r="76" fill="#06202e" stroke="${accent}" stroke-width="4"/>
+  ${badgeLogo}
+  ${descSvg}
+  <text x="400" y="${labelY}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="800">${label}</text>
+  <rect x="110" y="${labelY + 36}" width="580" height="104" rx="28" fill="#06202e" stroke="${accent}" stroke-width="4"/>
+  <text x="400" y="${labelY + 104}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${holder}</text>
+  <text x="255" y="${labelY + 230}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Valid Until</text>
+  <text x="255" y="${labelY + 272}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="28">${valid}</text>
+  <line x1="400" y1="${labelY + 196}" x2="400" y2="${labelY + 282}" stroke="${accent}" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="545" y="${labelY + 230}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Upload at</text>
+  <text x="545" y="${labelY + 272}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="28">${upload}</text>
+  <text x="400" y="${termsY}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Terms &amp; Conditions</text>
+  ${termSvg}
+  ${footer ? `<text x="400" y="1352" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">${footer}</text>` : ''}
 </svg>`;
 }
