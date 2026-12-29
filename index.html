@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoucherForge — Coupon Code Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+            <path d="M13 5v2"/>
+            <path d="M13 17v2"/>
+            <path d="M13 11v2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VoucherForge</h1>
+          <span class="brand-sub">Cryptographically Secure Coupon &amp; Promo Code Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="historyBtn" class="btn btn-ghost" type="button" title="Saved campaigns">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>History</span>
+          <span id="historyCount" class="pill-count">0</span>
+        </button>
+
+        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Generator Configuration -->
+      <aside class="panel config-panel" aria-label="Coupon configuration">
+        <!-- Quick Presets -->
+        <section class="section">
+          <div class="section-head">
+            <h2>Quick Presets</h2>
+          </div>
+          <div class="preset-chips" id="presetChips">
+            <button type="button" class="chip active" data-preset="flash">Flash Sale</button>
+            <button type="button" class="chip" data-preset="vip">VIP Member</button>
+            <button type="button" class="chip" data-preset="referral">Referral</button>
+            <button type="button" class="chip" data-preset="pin">Numeric PIN</button>
+            <button type="button" class="chip" data-preset="shipping">Free Shipping</button>
+          </div>
+        </section>
+
+        <!-- Mode Tabs -->
+        <section class="section">
+          <div class="segmented-control" role="tablist" aria-label="Generation mode">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-mode="standard">Standard Format</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="pattern">Custom Pattern</button>
+          </div>
+        </section>
+
+        <!-- Live Sample Preview -->
+        <div class="sample-preview-box">
+          <div class="sample-preview-header">
+            <span class="label-xs">Live Format Preview</span>
+            <span id="entropyBadge" class="entropy-badge strong">Strong • 41.4 bits</span>
+          </div>
+          <div class="sample-code-row">
+            <code id="sampleCode" class="sample-code">FLASH-A7K9-M2P4</code>
+            <button id="refreshSampleBtn" type="button" class="btn-mini-icon" title="Generate new sample" aria-label="Refresh sample">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Standard Mode Controls -->
+        <section class="section" id="standardControls">
+          <div class="grid-2">
+            <div class="field">
+              <label for="prefixInput">Prefix</label>
+              <input id="prefixInput" type="text" value="FLASH-" maxlength="16" placeholder="e.g. SAVE-" />
+            </div>
+            <div class="field">
+              <label for="suffixInput">Suffix</label>
+              <input id="suffixInput" type="text" value="" maxlength="16" placeholder="e.g. -2027" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="lengthRange">Random Length</label>
+              <span class="value-pill" id="lengthVal">8 chars</span>
+            </div>
+            <input id="lengthRange" type="range" min="4" max="24" value="8" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="segmentSize">Group Size</label>
+              <select id="segmentSize">
+                <option value="0">No Grouping</option>
+                <option value="3">Every 3 chars</option>
+                <option value="4" selected>Every 4 chars</option>
+                <option value="5">Every 5 chars</option>
+                <option value="6">Every 6 chars</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="separatorSelect">Separator</label>
+              <select id="separatorSelect">
+                <option value="-" selected>Hyphen (-)</option>
+                <option value="_">Underscore (_)</option>
+                <option value=" ">Space ( )</option>
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Character Sets</label>
+            <div class="toggle-grid">
+              <label class="checkbox-card">
+                <input id="chkUppercase" type="checkbox" checked />
+                <span>A–Z</span>
+              </label>
+              <label class="checkbox-card">
+                <input id="chkLowercase" type="checkbox" />
+                <span>a–z</span>
+              </label>
+              <label class="checkbox-card">
+                <input id="chkNumbers" type="checkbox" checked />
+                <span>0–9</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pattern Mode Controls -->
+        <section class="section hidden" id="patternControls">
+          <div class="field">
+            <label for="patternInput">Code Pattern</label>
+            <input id="patternInput" type="text" value="REF-@@@@-####" maxlength="40" placeholder="e.g. PROMO-@@@@-####" class="mono-input" />
+            <div class="pattern-legend">
+              <span><code>@</code> A–Z</span>
+              <span><code>$</code> a–z</span>
+              <span><code>#</code> 0–9</span>
+              <span><code>*</code> A–Z &amp; 0–9</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ambiguity Toggle -->
+        <section class="section compact">
+          <label class="switch-row">
+            <div>
+              <span class="switch-title">Exclude ambiguous characters</span>
+              <span class="switch-desc">Avoids <code>0</code>, <code>O</code>, <code>1</code>, <code>I</code>, <code>l</code> for easy reading</span>
+            </div>
+            <input id="chkAmbiguous" type="checkbox" checked />
+          </label>
+        </section>
+
+        <!-- Campaign Metadata -->
+        <section class="section">
+          <div class="section-head">
+            <h2>Campaign Details</h2>
+          </div>
+
+          <div class="field">
+            <label for="campaignName">Campaign Name</label>
+            <input id="campaignName" type="text" value="Flash Sale 20%" placeholder="e.g. Summer Launch" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="discountType">Discount Type</label>
+              <select id="discountType">
+                <option value="percent" selected>Percentage (%)</option>
+                <option value="fixed">Fixed Amount ($)</option>
+                <option value="shipping">Free Shipping</option>
+                <option value="bogo">Buy 1 Get 1</option>
+              </select>
+            </div>
+            <div class="field" id="discountValueField">
+              <label for="discountValue">Discount Value</label>
+              <input id="discountValue" type="number" min="1" max="10000" value="20" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="quantityInput">Batch Quantity</label>
+              <input id="quantityInput" type="number" min="1" max="5000" value="25" />
+            </div>
+            <div class="field">
+              <label for="usageLimitInput">Uses / Code</label>
+              <input id="usageLimitInput" type="number" min="1" max="1000" value="1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="expiryInput">Expiry Date (Optional)</label>
+            <input id="expiryInput" type="date" />
+          </div>
+        </section>
+
+        <!-- Primary Action -->
+        <div class="config-footer">
+          <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+          <button id="generateBtn" type="button" class="btn btn-primary btn-lg">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+            </svg>
+            <span>Generate Coupon Batch</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Output, Live Voucher Card, Redeem Tester & Table -->
+      <section class="content-area">
+        <!-- Stats & Live Ticket Preview Row -->
+        <div class="hero-grid">
+          <!-- Interactive Voucher Card Studio -->
+          <div class="panel voucher-studio">
+            <div class="voucher-studio-head">
+              <span class="label-xs">Coupon Design Preview</span>
+              <div class="theme-swatches" id="cardThemeSwatches" role="group" aria-label="Coupon card theme">
+                <button type="button" class="swatch active" data-card-theme="aurora" title="Aurora"></button>
+                <button type="button" class="swatch" data-card-theme="noir" title="Noir Gold"></button>
+                <button type="button" class="swatch" data-card-theme="emerald" title="Emerald"></button>
+                <button type="button" class="swatch" data-card-theme="sunset" title="Sunset"></button>
+                <button type="button" class="swatch" data-card-theme="ocean" title="Deep Ocean"></button>
+              </div>
+            </div>
+
+            <div class="voucher-card" id="voucherCard" data-card-theme="aurora">
+              <div class="voucher-left">
+                <span class="voucher-kicker" id="cardCampaign">FLASH SALE 20%</span>
+                <div class="voucher-discount" id="cardDiscount">20% OFF</div>
+                <div class="voucher-meta">
+                  <span id="cardExpiry">No expiration</span>
+                  <span>•</span>
+                  <span id="cardUsage">Single use</span>
+                </div>
+              </div>
+              <div class="voucher-divider" aria-hidden="true"></div>
+              <div class="voucher-right">
+                <span class="voucher-code-label">PROMO CODE</span>
+                <button type="button" class="voucher-code-btn" id="cardCodeBtn" title="Click to copy code">
+                  <code id="cardCode">FLASH-A7K9-M2P4</code>
+                </button>
+                <div class="barcode" id="cardBarcode" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="design-export-bar">
+              <span class="label-xs">Export for Canva / Figma</span>
+              <div class="design-export-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadPngBtn" title="Download high-res 2x PNG voucher card">Card PNG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadSvgBtn" title="Download editable vector SVG voucher card">Card SVG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadBadgeSvgBtn" title="Download transparent Code + Barcode SVG badge">Code Badge SVG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="printCardBtn" title="Print voucher">Print</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Summary & Redeem Simulator -->
+          <div class="panel stats-panel">
+            <div class="kpi-row">
+              <div class="kpi">
+                <span class="kpi-label">Generated</span>
+                <strong class="kpi-val" id="statTotal">0</strong>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Active</span>
+                <strong class="kpi-val text-emerald" id="statActive">0</strong>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Redeemed</span>
+                <strong class="kpi-val text-indigo" id="statRedeemed">0</strong>
+              </div>
+            </div>
+
+            <div class="redeem-box">
+              <label for="redeemInput" class="label-xs">Live Code Validator &amp; Redeem Simulator</label>
+              <form id="redeemForm" class="redeem-form">
+                <input id="redeemInput" type="text" placeholder="Paste or type a coupon code..." autocomplete="off" class="mono-input" />
+                <button type="submit" class="btn btn-secondary">Redeem</button>
+              </form>
+              <div id="redeemResult" class="redeem-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Codes Table Panel -->
+        <div class="panel table-panel">
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="searchInput" type="search" placeholder="Filter codes..." />
+              </div>
+
+              <div class="filter-pills" id="statusFilter">
+                <button type="button" class="pill active" data-filter="all">All</button>
+                <button type="button" class="pill" data-filter="active">Active</button>
+                <button type="button" class="pill" data-filter="redeemed">Redeemed</button>
+              </div>
+            </div>
+
+            <div class="toolbar-right">
+              <button id="exportCanvaBtn" type="button" class="btn btn-canva btn-sm" disabled title="Download CSV formatted for Canva Bulk Create">Canva Bulk CSV</button>
+              <button id="copyAllBtn" type="button" class="btn btn-ghost btn-sm" disabled>Copy All</button>
+              <button id="exportCsvBtn" type="button" class="btn btn-ghost btn-sm" disabled>CSV</button>
+              <button id="exportJsonBtn" type="button" class="btn btn-ghost btn-sm" disabled>JSON</button>
+              <button id="exportTxtBtn" type="button" class="btn btn-ghost btn-sm" disabled>TXT</button>
+            </div>
+          </div>
+
+          <div class="canva-tip">
+            <span><strong>Designing in Canva?</strong> Download <strong>Canva Bulk CSV</strong> and upload it in <em>Canva → Apps → Bulk Create</em> to auto-generate unique coupon cards, or export any selected code as <strong>SVG / PNG</strong> above.</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="code-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Coupon Code</th>
+                  <th>Offer</th>
+                  <th>Status</th>
+                  <th>Uses</th>
+                  <th>Expires</th>
+                  <th class="align-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="codeTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+
+            <div id="emptyState" class="empty-state hidden">
+              <p>No matching coupon codes found.</p>
+            </div>
+          </div>
+
+          <div class="table-footer" id="tableFooter">
+            <span id="paginationInfo">Showing 0 codes</span>
+            <div class="pagination-controls">
+              <button id="prevPageBtn" type="button" class="btn btn-ghost btn-sm" disabled>Prev</button>
+              <button id="nextPageBtn" type="button" class="btn btn-ghost btn-sm" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Saved Campaigns History Drawer -->
+  <div id="historyOverlay" class="drawer-overlay hidden" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 id="drawerTitle">Saved Campaigns</h2>
+          <p class="drawer-sub">Stored locally in your browser</p>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="btn btn-icon" aria-label="Close history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="historyList" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button id="clearHistoryBtn" type="button" class="btn btn-danger-ghost btn-sm">Clear All History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
