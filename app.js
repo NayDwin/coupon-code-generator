@@ -908,11 +908,8 @@ function bindEvents() {
   el.logoSizeRange.addEventListener('input', () => { state.brand.logoSize = Number(el.logoSizeRange.value); saveBrand(); });
   el.formatBtns.forEach((b) => b.addEventListener('click', () => setFormat(b.dataset.format)));
   el.exportToCanvaBtn.addEventListener('click', () => {
-    const rec = getActiveRecordForExport();
-    const svg = buildScholarshipSVG(rec, state.scholarship, state.brand);
-    downloadFile('scholarship-coupon-canva.svg', svg, 'image/svg+xml;charset=utf-8');
     window.open('https://www.canva.com/brand', '_blank', 'noopener');
-    showToast('SVG downloaded — drop it into your Canva Brand Kit Graphics');
+    showToast('Opening your Canva Brand Kit — no download needed');
   });
   el.exportCanvaSvgBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
