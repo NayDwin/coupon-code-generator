@@ -118,6 +118,8 @@ const el = {
   schAccent: document.getElementById('schAccent'),
   exportCanvaSvgBtn: document.getElementById('exportCanvaSvgBtn'),
   exportCanvaCsvBtn: document.getElementById('exportCanvaCsvBtn'),
+  downloadSchPngBtn: document.getElementById('downloadSchPngBtn'),
+  downloadSchJpegBtn: document.getElementById('downloadSchJpegBtn'),
 
   statTotal: document.getElementById('statTotal'),
   statActive: document.getElementById('statActive'),
@@ -710,7 +712,7 @@ function buildActiveCardSVG(rec) {
     : buildVoucherSVG(rec, state.cardTheme, state.brand);
 }
 
-function downloadSvgAsPng(svgString, filename, width = 1600, height = 640) {
+function downloadSvgAsPng(svgString, filename, width = 1600, height = 640, mimeType = 'image/png') {
   const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const img = new Image();
@@ -719,6 +721,7 @@ function downloadSvgAsPng(svgString, filename, width = 1600, height = 640) {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
+    if (mimeType === 'image/jpeg') { ctx.fillStyle = '#04141f'; ctx.fillRect(0, 0, width, height); }
     ctx.drawImage(img, 0, 0, width, height);
     URL.revokeObjectURL(url);
     canvas.toBlob((pngBlob) => {
@@ -732,7 +735,7 @@ function downloadSvgAsPng(svgString, filename, width = 1600, height = 640) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(pngUrl), 500);
       showToast(`Downloaded ${filename}`);
-    }, 'image/png');
+    }, mimeType, 0.95);
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
@@ -840,6 +843,14 @@ function bindEvents() {
     const svg = buildScholarshipSVG(rec, state.scholarship, state.brand);
     downloadFile('scholarship-coupon-canva.svg', svg, 'image/svg+xml;charset=utf-8');
     showToast('Downloaded scholarship-coupon-canva.svg — upload it in Canva and ungroup to edit');
+  });
+  el.downloadSchPngBtn.addEventListener('click', () => {
+    const rec = getActiveRecordForExport();
+    downloadSvgAsPng(buildScholarshipSVG(rec, state.scholarship, state.brand), 'scholarship-coupon.png', 1200, 2130, 'image/png');
+  });
+  el.downloadSchJpegBtn.addEventListener('click', () => {
+    const rec = getActiveRecordForExport();
+    downloadSvgAsPng(buildScholarshipSVG(rec, state.scholarship, state.brand), 'scholarship-coupon.jpg', 1200, 2130, 'image/jpeg');
   });
   el.exportCanvaCsvBtn.addEventListener('click', () => {
     const records = state.codes.length ? getFilteredCodes() : [getActiveRecordForExport()];
