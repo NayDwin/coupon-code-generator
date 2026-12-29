@@ -1,23 +1,23 @@
 /* ==========================================================================
-   VoucherForge — Modernized Glass & Aurora Mesh Theme
+   VoucherForge — Black & Gold Theme
    ========================================================================== */
 
 :root {
-  --bg: #eef2ff;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-solid: #ffffff;
-  --surface-subtle: rgba(241, 245, 249, 0.76);
-  --surface-hover: rgba(226, 232, 240, 0.55);
-  --border: rgba(148, 163, 184, 0.28);
-  --border-strong: rgba(100, 116, 139, 0.38);
-  --text: #0b1120;
-  --text-muted: #334155;
-  --text-faint: #64748b;
+  --bg: #070605;
+  --surface: rgba(24, 20, 14, 0.78);
+  --surface-solid: #17130c;
+  --surface-subtle: rgba(38, 31, 20, 0.72);
+  --surface-hover: rgba(212, 175, 55, 0.12);
+  --border: rgba(212, 175, 55, 0.24);
+  --border-strong: rgba(212, 175, 55, 0.45);
+  --text: #f7ecd2;
+  --text-muted: #d8c9a3;
+  --text-faint: #a89772;
 
-  --accent: #4f46e5;
-  --accent-2: #06b6d4;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent: #d4af37;
+  --accent-2: #f0d27a;
+  --accent-hover: #b8912a;
+  --accent-soft: rgba(212, 175, 55, 0.14);
 
   --canva: #00c4cc;
   --canva-bg: linear-gradient(135deg, #00c4cc, #7d2ae8);
@@ -39,30 +39,30 @@
   --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
   --mesh-bg:
-    radial-gradient(at 8% 8%, rgba(99, 102, 241, 0.22) 0px, transparent 46%),
-    radial-gradient(at 92% 12%, rgba(6, 182, 212, 0.2) 0px, transparent 44%),
-    radial-gradient(at 82% 88%, rgba(168, 85, 247, 0.16) 0px, transparent 48%),
-    radial-gradient(at 14% 86%, rgba(16, 185, 129, 0.14) 0px, transparent 46%),
-    linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0f9ff 100%);
-  --grid-dot: rgba(79, 70, 229, 0.08);
+    radial-gradient(at 8% 8%, rgba(212, 175, 55, 0.22) 0px, transparent 46%),
+    radial-gradient(at 92% 12%, rgba(240, 210, 122, 0.14) 0px, transparent 44%),
+    radial-gradient(at 82% 88%, rgba(146, 108, 24, 0.2) 0px, transparent 48%),
+    radial-gradient(at 14% 86%, rgba(212, 175, 55, 0.1) 0px, transparent 46%),
+    linear-gradient(160deg, #0a0906 0%, #14100a 50%, #050505 100%);
+  --grid-dot: rgba(212, 175, 55, 0.09);
 }
 
 [data-theme="dark"] {
-  --bg: #050814;
-  --surface: rgba(15, 23, 42, 0.72);
-  --surface-solid: #0f172a;
-  --surface-subtle: rgba(30, 41, 59, 0.62);
-  --surface-hover: rgba(51, 65, 85, 0.45);
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.3);
-  --text: #f8fafc;
-  --text-muted: #cbd5e1;
-  --text-faint: #94a3b8;
+  --bg: #030303;
+  --surface: rgba(18, 15, 10, 0.78);
+  --surface-solid: #100d08;
+  --surface-subtle: rgba(34, 27, 17, 0.68);
+  --surface-hover: rgba(212, 175, 55, 0.14);
+  --border: rgba(212, 175, 55, 0.2);
+  --border-strong: rgba(212, 175, 55, 0.42);
+  --text: #fbf3dd;
+  --text-muted: #e2d3ac;
+  --text-faint: #b3a37e;
 
-  --accent: #818cf8;
-  --accent-2: #22d3ee;
-  --accent-hover: #6366f1;
-  --accent-soft: rgba(129, 140, 248, 0.18);
+  --accent: #e3c158;
+  --accent-2: #f5dd8f;
+  --accent-hover: #c9a227;
+  --accent-soft: rgba(212, 175, 55, 0.18);
 
   --emerald: #34d399;
   --emerald-soft: rgba(52, 211, 153, 0.16);
@@ -75,12 +75,12 @@
   --shadow-md: 0 22px 48px -12px rgba(0, 0, 0, 0.65);
 
   --mesh-bg:
-    radial-gradient(at 10% 8%, rgba(79, 70, 229, 0.28) 0px, transparent 48%),
-    radial-gradient(at 92% 10%, rgba(6, 182, 212, 0.22) 0px, transparent 45%),
-    radial-gradient(at 80% 90%, rgba(139, 92, 246, 0.2) 0px, transparent 48%),
-    radial-gradient(at 15% 88%, rgba(16, 185, 129, 0.14) 0px, transparent 46%),
-    linear-gradient(160deg, #050814 0%, #0b1120 55%, #090d1a 100%);
-  --grid-dot: rgba(148, 163, 184, 0.1);
+    radial-gradient(at 10% 8%, rgba(212, 175, 55, 0.26) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(240, 210, 122, 0.15) 0px, transparent 45%),
+    radial-gradient(at 80% 90%, rgba(146, 108, 24, 0.22) 0px, transparent 48%),
+    radial-gradient(at 15% 88%, rgba(212, 175, 55, 0.1) 0px, transparent 46%),
+    linear-gradient(160deg, #030303 0%, #0d0a06 55%, #000000 100%);
+  --grid-dot: rgba(212, 175, 55, 0.1);
 }
 
 *,
@@ -143,11 +143,11 @@ code,
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4);
-  color: #fff;
+  background: linear-gradient(135deg, #b8912a, #f0d27a);
+  color: #171204;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45);
+  box-shadow: 0 8px 20px -4px rgba(212, 175, 55, 0.4);
 }
 
 .brand h1 {
@@ -252,7 +252,7 @@ code,
 }
 
 .chip.active {
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(6, 182, 212, 0.14));
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(240, 210, 122, 0.12));
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -535,9 +535,9 @@ input[type="range"] {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #0891b2);
-  color: #fff;
-  box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.42);
+  background: linear-gradient(135deg, #b8912a, #e3c158);
+  color: #171204;
+  box-shadow: 0 8px 20px -4px rgba(212, 175, 55, 0.38);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -697,7 +697,7 @@ input[type="range"] {
   position: relative;
   display: grid;
   grid-template-columns: 1.15fr auto 1fr;
-  background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%);
+  background: linear-gradient(135deg, #0a0906 0%, #2a2110 55%, #b8912a 130%);
   color: #fff;
   border-radius: var(--radius-md);
   padding: 22px;
