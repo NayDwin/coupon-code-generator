@@ -719,7 +719,7 @@ function buildActiveCardSVG(rec) {
     : buildVoucherSVG(rec, state.cardTheme, state.brand);
 }
 
-const brandKit = { assets: [], colors: [] };
+const brandKit = { assets: [], colors: ['#001c2c','#2d3d55','#99ee22','#39f88f','#d6ff3e','#000000','#d4d4d4','#ffffff','#f38d2d','#e8d053'] };
 function saveBrandKit() {
   try { localStorage.setItem(STORAGE_KEY_BRANDKIT, JSON.stringify(brandKit)); } catch (e) { showToast('Brand Kit storage is full — remove some assets'); }
   renderBrandKit();
