@@ -8,16 +8,20 @@
 <script>
 (function () {
   if (sessionStorage.getItem('cg_unlocked') === '1') return;
-  document.documentElement.style.visibility = 'hidden';
-  window.addEventListener('DOMContentLoaded', async function () {
-    for (;;) {
-      const pw = prompt('Coupon Generator — enter password');
-      if (pw === null) { document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px">Password required.</p>'; document.documentElement.style.visibility = 'visible'; return; }
+  window.addEventListener('DOMContentLoaded', function () {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:#0a0a0c;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif';
+    overlay.innerHTML = '<form style="background:#17171c;padding:32px;border-radius:16px;border:1px solid #d4af37;text-align:center;max-width:320px;width:90%"><h2 style="color:#f5f2ea;margin:0 0 8px">Coupon Generator</h2><p style="color:#b8b4aa;font-size:14px">Enter password to continue</p><input type="password" id="cgPw" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#0f0f12;color:#fff;box-sizing:border-box;margin:12px 0"><button type="submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:#d4af37;color:#171204;font-weight:bold;cursor:pointer">Unlock</button><p id="cgErr" style="color:#ff7b7b;font-size:13px;min-height:18px"></p></form>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('#cgPw').focus();
+    overlay.querySelector('form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const pw = overlay.querySelector('#cgPw').value.trim();
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
       const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      if (hash === '1fb6470a6054434622170f4e1cc9add5898042c8e093aca6eadf04f271324448') { sessionStorage.setItem('cg_unlocked', '1'); document.documentElement.style.visibility = 'visible'; return; }
-      alert('Wrong password');
-    }
+      if (hash === '36fa98b15e5926c3ba682d6c12ac1c22be63704173c1f2f6863e1c7493443243') { sessionStorage.setItem('cg_unlocked', '1'); overlay.remove(); }
+      else overlay.querySelector('#cgErr').textContent = 'Wrong password, try again';
+    });
   });
 })();
 </script>
