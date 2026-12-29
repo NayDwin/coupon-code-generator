@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coupon Generator</title>
   <link rel="stylesheet" href="styles.css" />
+<script>
+(function () {
+  if (sessionStorage.getItem('cg_unlocked') === '1') return;
+  document.documentElement.style.visibility = 'hidden';
+  window.addEventListener('DOMContentLoaded', async function () {
+    for (;;) {
+      const pw = prompt('Coupon Generator — enter password');
+      if (pw === null) { document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px">Password required.</p>'; document.documentElement.style.visibility = 'visible'; return; }
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hash === '1fb6470a6054434622170f4e1cc9add5898042c8e093aca6eadf04f271324448') { sessionStorage.setItem('cg_unlocked', '1'); document.documentElement.style.visibility = 'visible'; return; }
+      alert('Wrong password');
+    }
+  });
+})();
+</script>
 </head>
 <body>
   <div class="app-shell">
