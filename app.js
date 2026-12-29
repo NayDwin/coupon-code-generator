@@ -15,11 +15,13 @@ import {
 const STORAGE_KEY_HISTORY = 'voucherforge_history_v1';
 const STORAGE_KEY_THEME = 'voucherforge_theme_v1';
 const STORAGE_KEY_CARD_THEME = 'voucherforge_card_theme_v1';
+const STORAGE_KEY_BRAND = 'coupon_generator_brand_v1';
 const PAGE_SIZE = 50;
 
 const state = {
   mode: 'standard',
   cardTheme: 'aurora',
+  brand: { logoDataUrl: null, name: '', logoSize: 44 },
   codes: [],
   selectedCodeId: null,
   filterStatus: 'all',
@@ -74,6 +76,14 @@ const el = {
   downloadSvgBtn: document.getElementById('downloadSvgBtn'),
   downloadBadgeSvgBtn: document.getElementById('downloadBadgeSvgBtn'),
   printCardBtn: document.getElementById('printCardBtn'),
+  cardBrand: document.getElementById('cardBrand'),
+  cardLogo: document.getElementById('cardLogo'),
+  cardBrandName: document.getElementById('cardBrandName'),
+  logoInput: document.getElementById('logoInput'),
+  uploadLogoBtn: document.getElementById('uploadLogoBtn'),
+  removeLogoBtn: document.getElementById('removeLogoBtn'),
+  brandNameInput: document.getElementById('brandNameInput'),
+  logoSizeRange: document.getElementById('logoSizeRange'),
 
   statTotal: document.getElementById('statTotal'),
   statActive: document.getElementById('statActive'),
@@ -563,6 +573,56 @@ function setCardTheme(themeId) {
   localStorage.setItem(STORAGE_KEY_CARD_THEME, themeId);
 }
 
+function renderBrand() {
+  const has = Boolean(state.brand.logoDataUrl || state.brand.name);
+  el.cardBrand.hidden = !has;
+  el.cardLogo.hidden = !state.brand.logoDataUrl;
+  if (state.brand.logoDataUrl) el.cardLogo.src = state.brand.logoDataUrl;
+  el.cardLogo.style.height = `${state.brand.logoSize}px`;
+  el.cardBrandName.textContent = state.brand.name || '';
+  el.removeLogoBtn.hidden = !state.brand.logoDataUrl;
+  el.uploadLogoBtn.textContent = state.brand.logoDataUrl ? 'Change logo' : 'Upload logo';
+}
+function saveBrand() {
+  try { localStorage.setItem(STORAGE_KEY_BRAND, JSON.stringify(state.brand)); } catch (e) { /* logo too large to save; keep for session */ }
+  renderBrand();
+}
+function loadBrand() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BRAND) || 'null');
+    if (saved) state.brand = { ...state.brand, ...saved };
+  } catch (e) { /* ignore */ }
+  el.brandNameInput.value = state.brand.name || '';
+  el.logoSizeRange.value = state.brand.logoSize || 44;
+  renderBrand();
+}
+function handleLogoFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Please choose an image file for the logo'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 512;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      if (scale >= 1 && file.size < 400000) {
+        state.brand.logoDataUrl = reader.result;
+      } else {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.brand.logoDataUrl = canvas.toDataURL('image/png');
+      }
+      saveBrand();
+      showToast('Brand logo added');
+    };
+    img.onerror = () => showToast('Could not read that logo image');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function downloadSvgAsPng(svgString, filename, width = 1600, height = 640) {
   const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -659,7 +719,7 @@ function bindEvents() {
 
   el.downloadSvgBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
-    const svg = buildVoucherSVG(rec, state.cardTheme);
+    const svg = buildVoucherSVG(rec, state.cardTheme, state.brand);
     const filename = `${slugify(rec.code)}-coupon-card.svg`;
     downloadFile(filename, svg, 'image/svg+xml;charset=utf-8');
     showToast(`Downloaded ${filename}`);
@@ -675,12 +735,18 @@ function bindEvents() {
 
   el.downloadPngBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
-    const svg = buildVoucherSVG(rec, state.cardTheme);
+    const svg = buildVoucherSVG(rec, state.cardTheme, state.brand);
     const filename = `${slugify(rec.code)}-coupon-card.png`;
     downloadSvgAsPng(svg, filename, 1600, 640);
   });
 
   el.printCardBtn.addEventListener('click', () => window.print());
+
+  el.uploadLogoBtn.addEventListener('click', () => el.logoInput.click());
+  el.logoInput.addEventListener('change', () => { handleLogoFile(el.logoInput.files[0]); el.logoInput.value = ''; });
+  el.removeLogoBtn.addEventListener('click', () => { state.brand.logoDataUrl = null; saveBrand(); showToast('Brand logo removed'); });
+  el.brandNameInput.addEventListener('input', () => { state.brand.name = el.brandNameInput.value.trim(); saveBrand(); });
+  el.logoSizeRange.addEventListener('input', () => { state.brand.logoSize = Number(el.logoSizeRange.value); saveBrand(); });
 
   el.redeemForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -811,6 +877,7 @@ function slugify(str) {
 
 // Initialize
 initTheme();
+  loadBrand();
 loadHistory();
 bindEvents();
 applyPreset('flash');

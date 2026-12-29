@@ -252,6 +252,10 @@
 
             <div class="voucher-card" id="voucherCard" data-card-theme="aurora">
               <div class="voucher-left">
+                <div class="voucher-brand" id="cardBrand" hidden>
+                  <img class="voucher-logo" id="cardLogo" alt="Brand logo">
+                  <span class="voucher-brand-name" id="cardBrandName"></span>
+                </div>
                 <span class="voucher-kicker" id="cardCampaign">FLASH SALE 20%</span>
                 <div class="voucher-discount" id="cardDiscount">20% OFF</div>
                 <div class="voucher-meta">
@@ -268,6 +272,17 @@
                 </button>
                 <div class="barcode" id="cardBarcode" aria-hidden="true"></div>
               </div>
+            </div>
+
+            <div class="brand-logo-bar">
+              <span class="label-xs">Brand Logo</span>
+              <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="uploadLogoBtn">Upload logo</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="removeLogoBtn" hidden>Remove</button>
+              <input type="text" id="brandNameInput" class="brand-name-input" placeholder="Brand name (optional)" maxlength="32">
+              <label class="logo-size-label">Size
+                <input type="range" id="logoSizeRange" min="24" max="84" value="44">
+              </label>
             </div>
 
             <div class="design-export-bar">

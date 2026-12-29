@@ -494,7 +494,7 @@ export function computeBarcodePattern(code, count = 30) {
  * Builds a clean, editable vector SVG of the full coupon card (800x320)
  * ready to import into Canva, Figma, Illustrator, or print workflows.
  */
-export function buildVoucherSVG(record, themeId = 'aurora') {
+export function buildVoucherSVG(record, themeId = 'aurora', brand = null) {
   const theme = CARD_THEMES[themeId] || CARD_THEMES.aurora;
   const campaign = xmlEscape((record.campaignName || 'PROMO CAMPAIGN').toUpperCase());
   const discount = xmlEscape(record.discountLabel || '20% OFF');
@@ -538,6 +538,9 @@ export function buildVoucherSVG(record, themeId = 'aurora') {
 
     <!-- Dashed Divider -->
     <line x1="448" y1="28" x2="448" y2="292" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2.5" stroke-dasharray="8 8"/>
+
+    ${brand && brand.logoDataUrl ? `<image x="44" y="30" width="${Math.round((brand.logoSize || 44) * 2.6)}" height="${brand.logoSize || 44}" href="${brand.logoDataUrl}" preserveAspectRatio="xMinYMid meet"/>` : ''}
+    ${brand && brand.name ? `<text x="${brand.logoDataUrl ? 44 + Math.round((brand.logoSize || 44) * 2.6) + 14 : 44}" y="${30 + Math.round((brand.logoSize || 44) * 0.68)}" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif" font-size="22" font-weight="800">${xmlEscape(brand.name)}</text>` : ''}
 
     <!-- Left Offer Section -->
     <rect x="44" y="52" width="240" height="30" rx="15" fill="#ffffff" fill-opacity="0.16"/>

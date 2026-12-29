@@ -1264,3 +1264,14 @@ input[type="range"] {
     print-color-adjust: exact;
   }
 }
+
+/* Brand logo customization */
+.voucher-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.voucher-brand[hidden] { display: none; }
+.voucher-logo { height: 44px; max-width: 180px; object-fit: contain; }
+.voucher-logo[hidden] { display: none; }
+.voucher-brand-name { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: .2px; }
+.brand-logo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.brand-name-input { flex: 1 1 160px; min-width: 140px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font: inherit; font-size: 13px; }
+.logo-size-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.logo-size-label input[type="range"] { width: 90px; accent-color: var(--accent); }
