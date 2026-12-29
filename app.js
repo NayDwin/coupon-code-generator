@@ -116,6 +116,8 @@ const el = {
   schTerms: document.getElementById('schTerms'),
   schFooter: document.getElementById('schFooter'),
   schAccent: document.getElementById('schAccent'),
+  exportCanvaSvgBtn: document.getElementById('exportCanvaSvgBtn'),
+  exportCanvaCsvBtn: document.getElementById('exportCanvaCsvBtn'),
 
   statTotal: document.getElementById('statTotal'),
   statActive: document.getElementById('statActive'),
@@ -833,6 +835,18 @@ function bindEvents() {
   el.brandNameInput.addEventListener('input', () => { state.brand.name = el.brandNameInput.value.trim(); saveBrand(); });
   el.logoSizeRange.addEventListener('input', () => { state.brand.logoSize = Number(el.logoSizeRange.value); saveBrand(); });
   el.formatBtns.forEach((b) => b.addEventListener('click', () => setFormat(b.dataset.format)));
+  el.exportCanvaSvgBtn.addEventListener('click', () => {
+    const rec = getActiveRecordForExport();
+    const svg = buildScholarshipSVG(rec, state.scholarship, state.brand);
+    downloadFile('scholarship-coupon-canva.svg', svg, 'image/svg+xml;charset=utf-8');
+    showToast('Downloaded scholarship-coupon-canva.svg — upload it in Canva and ungroup to edit');
+  });
+  el.exportCanvaCsvBtn.addEventListener('click', () => {
+    const records = state.codes.length ? getFilteredCodes() : [getActiveRecordForExport()];
+    const csv = exportToCanvaCSV(records, { ...state.scholarship, brandName: state.brand.name });
+    downloadFile('scholarship-coupons-canva-bulk.csv', csv, 'text/csv;charset=utf-8');
+    showToast('Downloaded Canva Bulk CSV');
+  });
   const schMap = [[el.schSubtitle,'subtitle'],[el.schTitle,'title'],[el.schDesc,'description'],[el.schLabel,'holderLabel'],[el.schHolder,'holderName'],[el.schValid,'validUntil'],[el.schUpload,'uploadAt'],[el.schTerms,'terms'],[el.schFooter,'footer'],[el.schAccent,'accent']];
   schMap.forEach(([node, key]) => node.addEventListener('input', () => { state.scholarship[key] = node.value; saveScholarship(); }));
 
