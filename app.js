@@ -18,6 +18,7 @@ const STORAGE_KEY_THEME = 'voucherforge_theme_v1';
 const STORAGE_KEY_CARD_THEME = 'voucherforge_card_theme_v1';
 const STORAGE_KEY_BRAND = 'coupon_generator_brand_v1';
 const STORAGE_KEY_SCHOLARSHIP = 'coupon_generator_scholarship_v1';
+const STORAGE_KEY_BRANDKIT = 'coupon_generator_brandkit_v1';
 const PAGE_SIZE = 50;
 
 const state = {
@@ -120,6 +121,12 @@ const el = {
   exportCanvaCsvBtn: document.getElementById('exportCanvaCsvBtn'),
   downloadSchPngBtn: document.getElementById('downloadSchPngBtn'),
   downloadSchJpegBtn: document.getElementById('downloadSchJpegBtn'),
+  brandKitInput: document.getElementById('brandKitInput'),
+  brandKitUploadBtn: document.getElementById('brandKitUploadBtn'),
+  brandKitGallery: document.getElementById('brandKitGallery'),
+  brandKitSwatches: document.getElementById('brandKitSwatches'),
+  brandKitColorInput: document.getElementById('brandKitColorInput'),
+  brandKitAddColorBtn: document.getElementById('brandKitAddColorBtn'),
 
   statTotal: document.getElementById('statTotal'),
   statActive: document.getElementById('statActive'),
@@ -712,6 +719,67 @@ function buildActiveCardSVG(rec) {
     : buildVoucherSVG(rec, state.cardTheme, state.brand);
 }
 
+const brandKit = { assets: [], colors: [] };
+function saveBrandKit() {
+  try { localStorage.setItem(STORAGE_KEY_BRANDKIT, JSON.stringify(brandKit)); } catch (e) { showToast('Brand Kit storage is full — remove some assets'); }
+  renderBrandKit();
+}
+function loadBrandKit() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BRANDKIT) || 'null');
+    if (saved) { brandKit.assets = saved.assets || []; brandKit.colors = saved.colors || []; }
+  } catch (e) { /* ignore */ }
+  renderBrandKit();
+}
+function renderBrandKit() {
+  el.brandKitGallery.innerHTML = brandKit.assets.length ? '' : '<span class="brandkit-empty">No assets yet — upload logos, icons or graphics.</span>';
+  brandKit.assets.forEach((asset, i) => {
+    const item = document.createElement('div');
+    item.className = 'brandkit-item';
+    const img = document.createElement('img');
+    img.src = asset.dataUrl; img.alt = asset.name; img.title = `${asset.name} — click to use as logo`;
+    img.addEventListener('click', () => { state.brand.logoDataUrl = asset.dataUrl; saveBrand(); showToast(`Logo set: ${asset.name}`); });
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = '×'; del.className = 'brandkit-del'; del.title = 'Remove asset';
+    del.addEventListener('click', () => { brandKit.assets.splice(i, 1); saveBrandKit(); });
+    const name = document.createElement('span');
+    name.textContent = asset.name;
+    item.append(img, del, name);
+    el.brandKitGallery.appendChild(item);
+  });
+  el.brandKitSwatches.innerHTML = '';
+  brandKit.colors.forEach((color) => {
+    const sw = document.createElement('button');
+    sw.type = 'button'; sw.className = 'brandkit-swatch'; sw.style.background = color; sw.title = `${color} — click to use as accent`;
+    sw.addEventListener('click', () => { state.scholarship.accent = color; el.schAccent.value = color; saveScholarship(); showToast(`Accent color set: ${color}`); });
+    el.brandKitSwatches.appendChild(sw);
+  });
+}
+function handleBrandKitFiles(files) {
+  [...files].forEach((file) => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 512;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        let dataUrl = reader.result;
+        if (scale < 1 || file.size >= 400000) {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL('image/png');
+        }
+        brandKit.assets.push({ name: file.name, dataUrl });
+        saveBrandKit();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function downloadSvgAsPng(svgString, filename, width = 1600, height = 640, mimeType = 'image/png') {
   const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -851,6 +919,13 @@ function bindEvents() {
   el.downloadSchJpegBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
     downloadSvgAsPng(buildScholarshipSVG(rec, state.scholarship, state.brand), 'scholarship-coupon.jpg', 1200, 2130, 'image/jpeg');
+  });
+  el.brandKitUploadBtn.addEventListener('click', () => el.brandKitInput.click());
+  el.brandKitInput.addEventListener('change', () => { handleBrandKitFiles(el.brandKitInput.files); el.brandKitInput.value = ''; });
+  el.brandKitAddColorBtn.addEventListener('click', () => {
+    const color = el.brandKitColorInput.value;
+    if (!brandKit.colors.includes(color)) brandKit.colors.push(color);
+    saveBrandKit();
   });
   el.exportCanvaCsvBtn.addEventListener('click', () => {
     const records = state.codes.length ? getFilteredCodes() : [getActiveRecordForExport()];
@@ -992,6 +1067,7 @@ function slugify(str) {
 initTheme();
   loadBrand();
   loadScholarship();
+  loadBrandKit();
 loadHistory();
 bindEvents();
 applyPreset('flash');

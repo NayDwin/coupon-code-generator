@@ -1305,3 +1305,13 @@ input[type="range"] {
 .voucher-card[hidden] { display: none; }
 .sch-export-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sch-export-note { grid-column: 1 / -1; font-size: 12px; color: var(--text-muted); margin: 0; }
+.brandkit-panel { margin-top: 16px; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+.brandkit-head, .brandkit-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.brandkit-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.brandkit-empty { font-size: 12px; color: var(--text-muted); }
+.brandkit-item { position: relative; width: 84px; text-align: center; }
+.brandkit-item img { width: 84px; height: 64px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.06); cursor: pointer; }
+.brandkit-item span { display: block; font-size: 10px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+.brandkit-del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); cursor: pointer; line-height: 1; }
+.brandkit-swatches { display: inline-flex; gap: 6px; }
+.brandkit-swatch { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }

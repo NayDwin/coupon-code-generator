@@ -328,6 +328,22 @@
               </label>
             </div>
 
+            <div class="brandkit-panel" id="brandKitPanel">
+              <div class="brandkit-head">
+                <span class="label-xs">Brand Kit Library</span>
+                <input type="file" id="brandKitInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
+                <button type="button" class="btn btn-ghost btn-sm" id="brandKitUploadBtn">Upload assets</button>
+              </div>
+              <div class="brandkit-gallery" id="brandKitGallery"></div>
+              <div class="brandkit-colors">
+                <span class="label-xs">Brand colors</span>
+                <div class="brandkit-swatches" id="brandKitSwatches"></div>
+                <input type="color" id="brandKitColorInput" value="#3ee06f">
+                <button type="button" class="btn btn-ghost btn-sm" id="brandKitAddColorBtn">Add color</button>
+              </div>
+              <p class="sch-export-note">Assets are saved only in this browser. Click an asset to use it as the coupon logo; click a color to use it as the scholarship accent.</p>
+            </div>
+
             <div class="design-export-bar">
               <span class="label-xs">Export for Canva / Figma</span>
               <div class="design-export-actions">
