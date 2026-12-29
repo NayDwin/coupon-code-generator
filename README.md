@@ -1,4 +1,4 @@
-# VoucherForge — Coupon Code Generator Web App
+# Coupon Generator Web App
 
 A fast, zero-dependency, cryptographically secure coupon & promo code generator studio built with modern HTML5, CSS3, and ES modules.
 
