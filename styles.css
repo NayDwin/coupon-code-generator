@@ -256,3 +256,5 @@ input[type=date]{min-height:44px;font-size:15px}
 .scholarship-card .sch-subtitle,.scholarship-card .sch-desc,.scholarship-card .sch-label,.scholarship-card .sch-meta span,.scholarship-card .sch-terms{color:var(--sch-muted,#cfe8d8)}
 .scholarship-card .sch-badge,.scholarship-card .sch-holder{background:var(--sch-panel,#06202e)}
 .scholarship-card .sch-title,.scholarship-card .sch-terms-title{color:var(--accent)}
+#schThemeWrap .swatch,#themeSwatchesWrap .swatch{width:34px;height:34px}
+#schThemeWrap,#themeSwatchesWrap{display:inline-flex;align-items:center;gap:10px}

@@ -731,6 +731,7 @@ function loadScholarship() {
 function setFormat(format) {
   const lbl=document.getElementById('exportZoneLabel'); if(lbl) lbl.textContent = format==='scholarship' ? 'Export this coupon' : 'Export this ticket';
   const th=document.getElementById('themeSwatchesWrap'); if(th) th.hidden = format!=='ticket';
+  const sth=document.getElementById('schThemeWrap'); if(sth) sth.hidden = format!=='scholarship';
   state.format = format;
   el.formatBtns.forEach((b) => b.classList.toggle('active', b.dataset.format === format));
   el.voucherCard.hidden = format !== 'ticket';
