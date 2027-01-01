@@ -669,11 +669,33 @@ function handleLogoFile(file) {
   reader.readAsDataURL(file);
 }
 
+const SCH_THEMES = {
+  navy:    { bg: '#04141f', panel: '#06202e', accent: '#39f88f', ink: '#ffffff', muted: '#cfe8d8' },
+  ink:     { bg: '#171310', panel: '#241d16', accent: '#d9a83c', ink: '#f2e9d8', muted: '#b8a888' },
+  emerald: { bg: '#0d2b1a', panel: '#143a24', accent: '#99ee22', ink: '#ffffff', muted: '#cfe8d8' },
+  clay:    { bg: '#33180c', panel: '#47220f', accent: '#f38d2d', ink: '#fff4e8', muted: '#ecd9c4' },
+  teal:    { bg: '#0a2e3a', panel: '#103f4f', accent: '#3ec6e0', ink: '#ffffff', muted: '#c8e6ee' },
+  pearl:   { bg: '#f8f6f1', panel: '#fffefa', accent: '#a87c1f', ink: '#211a10', muted: '#6f6450' },
+};
+function setSchTheme(themeId) {
+  const t = SCH_THEMES[themeId] || SCH_THEMES.navy;
+  state.scholarship.theme = themeId;
+  Object.assign(state.scholarship, { bg: t.bg, panel: t.panel, accent: t.accent, ink: t.ink, muted: t.muted });
+  el.schAccent.value = t.accent;
+  document.querySelectorAll('#schThemeSwatches .swatch').forEach((b) => b.classList.toggle('active', b.dataset.schTheme === themeId));
+  saveScholarship();
+}
 function renderScholarship() {
   const f = state.scholarship;
   const card = el.scholarshipCard;
   if (!card) return;
-  card.style.setProperty('--sch-accent', f.accent || '#a87c1f');
+  card.setAttribute('data-sch-theme', f.theme || 'navy');
+  card.style.setProperty('--accent', f.accent || '#a87c1f');
+  card.style.setProperty('--sch-bg', f.bg || '#04141f');
+  card.style.setProperty('--sch-panel', f.panel || '#06202e');
+  card.style.setProperty('--sch-ink', f.ink || '#ffffff');
+  card.style.setProperty('--sch-muted', f.muted || '#cfe8d8');
+  document.querySelectorAll('#schThemeSwatches .swatch').forEach((b) => b.classList.toggle('active', b.dataset.schTheme === (f.theme || 'navy')));
   el.schLogo.hidden = !state.brand.logoDataUrl;
   if (state.brand.logoDataUrl) el.schLogo.src = state.brand.logoDataUrl;
   el.schBadgeLogo.hidden = !state.brand.logoDataUrl;
@@ -932,6 +954,10 @@ function bindEvents() {
   el.downloadSchJpegBtn.addEventListener('click', () => {
     const rec = getActiveRecordForExport();
     downloadSvgAsPng(buildScholarshipSVG(rec, state.scholarship, state.brand), 'scholarship-coupon.jpg', 1200, 2130, 'image/jpeg');
+  });
+  document.getElementById('schThemeSwatches')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.swatch');
+    if (btn) setSchTheme(btn.dataset.schTheme);
   });
   el.brandKitUploadBtn.addEventListener('click', () => el.brandKitInput.click());
   el.brandKitInput.addEventListener('change', () => { handleBrandKitFiles(el.brandKitInput.files); el.brandKitInput.value = ''; });

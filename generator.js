@@ -12,6 +12,12 @@ export const CHARSETS = {
 export const AMBIGUOUS_CHARS = new Set(['0', 'O', 'o', '1', 'I', 'l', '|']);
 
 export const PRESETS = {
+  scholarship: {
+    id: 'scholarship', label: 'Scholarship', campaignName: 'Scholarship',
+    mode: 'standard', prefix: 'SCH-', suffix: '', length: 8, segmentSize: 4, separator: '-',
+    uppercase: true, lowercase: false, numbers: true, excludeAmbiguous: true,
+    discountType: 'scholarship', discountValue: '', quantity: 25,
+  },
   flash: {
     id: 'flash',
     label: 'Flash Sale',
@@ -269,6 +275,8 @@ export function formatDiscountLabel(discountType, discountValue) {
       return 'FREE SHIPPING';
     case 'bogo':
       return 'BUY 1 GET 1';
+    case 'scholarship':
+      return 'Full Scholarship';
     default:
       return val || 'SPECIAL OFFER';
   }
@@ -509,7 +517,7 @@ export function computeBarcodePattern(code, count = 30) {
 export function buildVoucherSVG(record, themeId = 'aurora', brand = null) {
   const theme = CARD_THEMES[themeId] || CARD_THEMES.aurora;
   const campaign = xmlEscape((record.campaignName || 'PROMO CAMPAIGN').toUpperCase());
-  const discount = xmlEscape(record.discountLabel || '20% OFF');
+  const discount = xmlEscape(record.discountLabel || 'Full Scholarship');
   const code = xmlEscape(record.code || 'CODE-XXXX');
   const expiry = xmlEscape(record.expiresAt ? `Expires ${record.expiresAt}` : 'No expiration');
   const usage = xmlEscape(record.usageLimit > 1 ? `Up to ${record.usageLimit} uses` : 'Single use');
@@ -616,6 +624,10 @@ function wrapText(text, maxChars) {
 
 export function buildScholarshipSVG(record, fields = {}, brand = null) {
   const accent = fields.accent || '#3ee06f';
+  const bg = fields.bg || '#04141f';
+  const panel = fields.panel || '#06202e';
+  const ink = fields.ink || '#ffffff';
+  const muted = fields.muted || '#cfe8d8';
   const subtitle = xmlEscape(fields.subtitle || 'Student Ambassador Exclusive');
   const titleLines = wrapText((fields.title || 'SCHOLARSHIP COUPON').toUpperCase(), 14);
   const descLines = wrapText(fields.description || '', 52);
@@ -628,10 +640,10 @@ export function buildScholarshipSVG(record, fields = {}, brand = null) {
   const brandName = xmlEscape((brand && brand.name) || '');
   const titleSvg = titleLines.map((l, i) => `<text x="400" y="${300 + i * 86}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="900" letter-spacing="1">${xmlEscape(l)}</text>`).join('');
   const descY = 300 + titleLines.length * 86 + 190;
-  const descSvg = descLines.map((l, i) => `<text x="400" y="${descY + i * 34}" text-anchor="middle" fill="#e8f5ec" font-family="Arial, Helvetica, sans-serif" font-size="25">${xmlEscape(l)}</text>`).join('');
+  const descSvg = descLines.map((l, i) => `<text x="400" y="${descY + i * 34}" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="25">${xmlEscape(l)}</text>`).join('');
   const labelY = descY + descLines.length * 34 + 70;
   const termsY = labelY + 330;
-  const termSvg = termLines.map((l, i) => `<text x="400" y="${termsY + 56 + i * 28}" text-anchor="middle" fill="#cfe8d8" font-family="Arial, Helvetica, sans-serif" font-size="20">${xmlEscape(l)}</text>`).join('');
+  const termSvg = termLines.map((l, i) => `<text x="400" y="${termsY + 56 + i * 28}" text-anchor="middle" fill="${muted}" font-family="Arial, Helvetica, sans-serif" font-size="20">${xmlEscape(l)}</text>`).join('');
   const logoSvg = brand && brand.logoDataUrl
     ? `<image x="${400 - Math.round((brand.logoSize || 44) * 1.3)}" y="56" width="${Math.round((brand.logoSize || 44) * 2.6)}" height="${brand.logoSize || 44}" href="${brand.logoDataUrl}" preserveAspectRatio="xMidYMid meet"/>`
     : '';
@@ -640,28 +652,28 @@ export function buildScholarshipSVG(record, fields = {}, brand = null) {
     : `<text x="400" y="${descY - 138}" text-anchor="middle" fill="${accent}" font-size="64">★</text>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1420" viewBox="0 0 800 1420">
-  <rect width="800" height="1420" fill="#04141f"/>
+  <rect width="800" height="1420" fill="${bg}"/>
   <rect x="18" y="18" width="764" height="1384" rx="36" fill="none" stroke="${accent}" stroke-width="5"/>
   <rect x="34" y="34" width="732" height="1352" rx="28" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
   ${logoSvg}
-  ${brandName ? `<text x="400" y="${120 + (brand.logoSize || 44)}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="2">${brandName.toUpperCase()}</text>` : ''}
+  ${brandName ? `<text x="400" y="${120 + (brand.logoSize || 44)}" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="2">${brandName.toUpperCase()}</text>` : ''}
   <text x="400" y="238" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="600">${subtitle}</text>
   ${titleSvg}
   <line x1="90" y1="${descY - 160}" x2="300" y2="${descY - 160}" stroke="${accent}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
   <line x1="500" y1="${descY - 160}" x2="710" y2="${descY - 160}" stroke="${accent}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 22"/>
-  <circle cx="400" cy="${descY - 160}" r="76" fill="#06202e" stroke="${accent}" stroke-width="4"/>
+  <circle cx="400" cy="${descY - 160}" r="76" fill="${panel}" stroke="${accent}" stroke-width="4"/>
   ${badgeLogo}
   ${descSvg}
   <text x="400" y="${labelY}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="800">${label}</text>
-  <rect x="110" y="${labelY + 36}" width="580" height="104" rx="28" fill="#06202e" stroke="${accent}" stroke-width="4"/>
-  <text x="400" y="${labelY + 104}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${holder}</text>
-  <text x="255" y="${labelY + 230}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Valid Until</text>
+  <rect x="110" y="${labelY + 36}" width="580" height="104" rx="28" fill="${panel}" stroke="${accent}" stroke-width="4"/>
+  <text x="400" y="${labelY + 104}" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${holder}</text>
+  <text x="255" y="${labelY + 230}" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Valid Until</text>
   <text x="255" y="${labelY + 272}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="28">${valid}</text>
   <line x1="400" y1="${labelY + 196}" x2="400" y2="${labelY + 282}" stroke="${accent}" stroke-opacity="0.6" stroke-width="2"/>
-  <text x="545" y="${labelY + 230}" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Upload at</text>
+  <text x="545" y="${labelY + 230}" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Upload at</text>
   <text x="545" y="${labelY + 272}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="28">${upload}</text>
   <text x="400" y="${termsY}" text-anchor="middle" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Terms &amp; Conditions</text>
   ${termSvg}
-  ${footer ? `<text x="400" y="1352" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">${footer}</text>` : ''}
+  ${footer ? `<text x="400" y="1352" text-anchor="middle" fill="${ink}" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">${footer}</text>` : ''}
 </svg>`;
 }

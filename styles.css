@@ -245,3 +245,14 @@ input[type=date]{min-height:44px;font-size:15px}
 .bg-theme-switch{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px;background:var(--card)}
 .bg-theme-btn{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
 .bg-theme-btn.active{background:var(--ink);color:var(--paper)}
+
+.swatch[data-sch-theme="navy"]{background:#04141f}
+.swatch[data-sch-theme="ink"]{background:#211a10}
+.swatch[data-sch-theme="emerald"]{background:#2e6b3e}
+.swatch[data-sch-theme="clay"]{background:#b85c2e}
+.swatch[data-sch-theme="teal"]{background:#1d4e5f}
+.swatch[data-sch-theme="pearl"]{background:#f8f6f1}
+.scholarship-card{background:var(--sch-bg,#04141f);color:var(--sch-ink,#fff);border-color:var(--accent)}
+.scholarship-card .sch-subtitle,.scholarship-card .sch-desc,.scholarship-card .sch-label,.scholarship-card .sch-meta span,.scholarship-card .sch-terms{color:var(--sch-muted,#cfe8d8)}
+.scholarship-card .sch-badge,.scholarship-card .sch-holder{background:var(--sch-panel,#06202e)}
+.scholarship-card .sch-title,.scholarship-card .sch-terms-title{color:var(--accent)}
