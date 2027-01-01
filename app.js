@@ -25,7 +25,7 @@ const state = {
   mode: 'standard',
   cardTheme: 'aurora',
   brand: { logoDataUrl: null, name: '', logoSize: 44 },
-  format: 'ticket',
+  format: 'scholarship',
   scholarship: {
     subtitle: 'Student Ambassador Exclusive',
     title: 'SCHOLARSHIP COUPON',
@@ -33,10 +33,10 @@ const state = {
     holderLabel: 'SA Name',
     holderName: '',
     validUntil: '31 Dec 2026',
-    uploadAt: 'www.example.com',
+    uploadAt: '',
     terms: 'This coupon is valid for redemption until the expiry date. To redeem, upload this entire image via the payment section on the platform. Non-exchangeable for cash or other benefits.',
-    footer: '@yourbrand',
-    accent: '#3ee06f',
+    footer: '',
+    accent: '#a87c1f',
   },
   codes: [],
   selectedCodeId: null,
@@ -256,7 +256,7 @@ function updateLivePreview() {
   const opts = getOptions();
   el.lengthVal.textContent = `${opts.length} chars`;
 
-  const hideVal = opts.discountType === 'shipping' || opts.discountType === 'bogo';
+  const hideVal = ['shipping','bogo','scholarship'].includes(opts.discountType);
   el.discountValueField.classList.toggle('hidden', hideVal);
 
   const entropy = calculateEntropy(opts);
@@ -280,7 +280,7 @@ function updateLivePreview() {
     if (!state.codes.length) {
       renderVoucherCard({
         code: sample,
-        campaignName: opts.campaignName || 'Promo Campaign',
+        campaignName: opts.campaignName || 'Scholarship',
         discountLabel: formatDiscountLabel(opts.discountType, opts.discountValue),
         expiresAt: opts.expiresAt,
         usageLimit: opts.usageLimit,
@@ -294,7 +294,7 @@ function updateLivePreview() {
 
 function renderVoucherCard(record) {
   if (!record) return;
-  el.cardCampaign.textContent = (record.campaignName || 'Promo Campaign').toUpperCase();
+  el.cardCampaign.textContent = (record.campaignName || 'Scholarship').toUpperCase();
   el.cardDiscount.textContent = record.discountLabel;
   el.cardExpiry.textContent = record.expiresAt ? `Expires ${record.expiresAt}` : 'No expiration';
   el.cardUsage.textContent =
@@ -550,7 +550,7 @@ function syncActiveBatchInHistory() {
 }
 
 function renderHistory() {
-  el.historyCount.textContent = String(state.history.length);
+  el.historyCount.textContent = state.history.length ? `(${state.history.length})` : '';
   el.historyList.innerHTML = '';
 
   if (!state.history.length) {
@@ -602,7 +602,7 @@ function getActiveRecordForExport() {
   const opts = getOptions();
   return {
     code: el.cardCode.textContent || 'PROMO-XXXX',
-    campaignName: opts.campaignName || 'Promo Campaign',
+    campaignName: opts.campaignName || 'Scholarship',
     discountLabel: formatDiscountLabel(opts.discountType, opts.discountValue),
     expiresAt: opts.expiresAt,
     usageLimit: opts.usageLimit,
@@ -673,7 +673,7 @@ function renderScholarship() {
   const f = state.scholarship;
   const card = el.scholarshipCard;
   if (!card) return;
-  card.style.setProperty('--sch-accent', f.accent || '#3ee06f');
+  card.style.setProperty('--sch-accent', f.accent || '#a87c1f');
   el.schLogo.hidden = !state.brand.logoDataUrl;
   if (state.brand.logoDataUrl) el.schLogo.src = state.brand.logoDataUrl;
   el.schBadgeLogo.hidden = !state.brand.logoDataUrl;
@@ -697,16 +697,18 @@ function saveScholarship() {
 function loadScholarship() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHOLARSHIP) || 'null');
-    if (saved) state.scholarship = { ...state.scholarship, ...saved };
+    if (saved) { state.scholarship = { ...state.scholarship, ...saved }; if(state.scholarship.uploadAt==='www.example.com') state.scholarship.uploadAt=''; if(state.scholarship.footer==='@yourbrand') state.scholarship.footer=''; }
   } catch (e) { /* ignore */ }
   const f = state.scholarship;
   el.schSubtitle.value = f.subtitle; el.schTitle.value = f.title; el.schDesc.value = f.description;
   el.schLabel.value = f.holderLabel; el.schHolder.value = f.holderName; el.schValid.value = f.validUntil;
   el.schUpload.value = f.uploadAt; el.schTerms.value = f.terms; el.schFooter.value = f.footer;
-  el.schAccent.value = f.accent || '#3ee06f';
+  el.schAccent.value = f.accent || '#a87c1f';
   renderScholarship();
 }
 function setFormat(format) {
+  const lbl=document.getElementById('exportZoneLabel'); if(lbl) lbl.textContent = format==='scholarship' ? 'Export this coupon' : 'Export this ticket';
+  const th=document.getElementById('themeSwatchesWrap'); if(th) th.hidden = format!=='ticket';
   state.format = format;
   el.formatBtns.forEach((b) => b.classList.toggle('active', b.dataset.format === format));
   el.voucherCard.hidden = format !== 'ticket';
@@ -720,7 +722,7 @@ function buildActiveCardSVG(rec) {
     : buildVoucherSVG(rec, state.cardTheme, state.brand);
 }
 
-const brandKit = { assets: [], colors: ['#001c2c','#2d3d55','#99ee22','#39f88f','#d6ff3e','#000000','#d4d4d4','#ffffff','#f38d2d','#e8d053'] };
+const brandKit = { assets: [], colors: ['#a87c1f','#8a6414','#c9a227','#211a10','#6f6450','#f0e3c2','#fffdf8','#7a4a21'] };
 function saveBrandKit() {
   try { localStorage.setItem(STORAGE_KEY_BRANDKIT, JSON.stringify(brandKit)); } catch (e) { showToast('Brand Kit storage is full — remove some assets'); }
   renderBrandKit();
@@ -728,7 +730,7 @@ function saveBrandKit() {
 function loadBrandKit() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BRANDKIT) || 'null');
-    if (saved) { brandKit.assets = saved.assets || []; brandKit.colors = saved.colors || []; }
+    if (saved) { brandKit.assets = saved.assets || []; const neon=['#99ee22','#39f88f','#d6ff3e']; brandKit.colors = (saved.colors||[]).filter(c=>!neon.includes(String(c).toLowerCase())); if(!brandKit.colors.length) brandKit.colors=['#a87c1f','#8a6414','#c9a227','#211a10','#6f6450','#f0e3c2','#fffdf8','#7a4a21']; }
   } catch (e) { /* ignore */ }
   renderBrandKit();
 }
@@ -818,17 +820,23 @@ function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEY_THEME);
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const theme = saved || (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
+  setTheme(theme);
 
   const savedCardTheme = localStorage.getItem(STORAGE_KEY_CARD_THEME) || 'aurora';
   setCardTheme(savedCardTheme);
 }
 
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_KEY_THEME, theme);
+  document.querySelectorAll('.bg-theme-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.bgTheme === theme);
+    btn.setAttribute('aria-pressed', String(btn.dataset.bgTheme === theme));
+  });
+}
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem(STORAGE_KEY_THEME, next);
+  setTheme(current === 'dark' ? 'light' : 'dark');
 }
 
 // Event Listeners
@@ -1058,7 +1066,10 @@ function bindEvents() {
     showToast('History cleared');
   });
 
-  el.themeToggle.addEventListener('click', toggleTheme);
+  el.themeToggle?.addEventListener('click', toggleTheme);
+  document.querySelectorAll('.bg-theme-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setTheme(btn.dataset.bgTheme));
+  });
 }
 
 function slugify(str) {
@@ -1075,5 +1086,5 @@ initTheme();
   loadBrandKit();
 loadHistory();
 bindEvents();
-applyPreset('flash');
+applyPreset('scholarship');
 handleGenerate();

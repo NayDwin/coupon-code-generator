@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="styles.css" />
 <script>
 (function () {
-  if (sessionStorage.getItem('cg_unlocked') === '1') return;
+  if (sessionStorage.getItem('cg_unlocked_v2') === '1') return;
   window.addEventListener('DOMContentLoaded', function () {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;background:#0a0a0c;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif';
-    overlay.innerHTML = '<form style="background:#17171c;padding:32px;border-radius:16px;border:1px solid #d4af37;text-align:center;max-width:320px;width:90%"><h2 style="color:#f5f2ea;margin:0 0 8px">Coupon Generator</h2><p style="color:#b8b4aa;font-size:14px">Enter password to continue</p><input type="password" id="cgPw" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#0f0f12;color:#fff;box-sizing:border-box;margin:12px 0"><button type="submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:#d4af37;color:#171204;font-weight:bold;cursor:pointer">Unlock</button><p id="cgErr" style="color:#ff7b7b;font-size:13px;min-height:18px"></p></form>';
+    overlay.style.cssText = 'position:fixed;inset:0;background:#faf6ee;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif';
+    overlay.innerHTML = '<form style="background:#fffdf8;padding:28px 28px 24px;border-radius:10px;border:1px solid #ddd0b8;box-shadow:inset 0 6px 0 #a87c1f;text-align:left;max-width:340px;width:90%;box-sizing:border-box"><p style="color:#8a6414;font-size:13px;font-weight:700;margin:6px 0 4px">Scholarship coupons, made properly</p><h2 style="color:#211a10;font-family:Georgia,serif;margin:0 0 6px;font-size:24px">Coupon Generator</h2><p style="color:#5f5542;font-size:14px;margin:0 0 16px">Enter the password to open the coupon maker.</p><label for="cgPw" style="display:block;font-size:14px;font-weight:600;color:#211a10;margin-bottom:6px">Password</label><div style="display:flex;gap:8px"><input type="password" id="cgPw" autocomplete="current-password" placeholder="Password" style="flex:1;min-width:0;padding:11px 12px;border-radius:8px;border:1px solid #c9b98f;background:#faf6ee;color:#211a10;box-sizing:border-box"><button type="button" id="cgShow" aria-label="Show password" style="padding:11px 12px;border-radius:8px;border:1px solid #c9b98f;background:transparent;color:#211a10;font-weight:600;cursor:pointer">Show</button></div><button type="submit" style="width:100%;padding:12px;border-radius:8px;border:none;background:#a87c1f;color:#fffdf8;font-weight:bold;cursor:pointer;margin-top:14px">Unlock</button><p id="cgErr" style="color:#9c2b2b;font-size:13px;min-height:18px;margin:10px 0 0"></p></form>';
+    overlay.querySelector('#cgShow')?.addEventListener('click',function(){const i=overlay.querySelector('#cgPw');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'Hide':'Show';i.focus();});
     document.body.appendChild(overlay);
     overlay.querySelector('#cgPw').focus();
     overlay.querySelector('form').addEventListener('submit', async function (e) {
@@ -19,7 +20,7 @@
       const pw = overlay.querySelector('#cgPw').value.trim();
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
       const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      if (hash === '36fa98b15e5926c3ba682d6c12ac1c22be63704173c1f2f6863e1c7493443243') { sessionStorage.setItem('cg_unlocked', '1'); overlay.remove(); }
+      if (hash === '80ce3bd3de51abb6eee21be09b614440038b09449cc2e6c176c3516464649b8b') { sessionStorage.setItem('cg_unlocked_v2', '1'); overlay.remove(); }
       else overlay.querySelector('#cgErr').textContent = 'Wrong password, try again';
     });
   });
@@ -41,31 +42,30 @@
         </div>
         <div>
           <h1>Coupon Generator</h1>
-          <span class="brand-sub">Cryptographically Secure Coupon &amp; Promo Code Studio</span>
+          <span class="brand-sub">Scholarship coupons, made properly</span>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <div class="bg-theme-switch" role="group" aria-label="Background theme">
+          <button type="button" class="bg-theme-btn" data-bg-theme="light">Pearl white</button>
+          <button type="button" class="bg-theme-btn" data-bg-theme="dark">Dark</button>
+        </div>
         <button id="historyBtn" class="btn btn-ghost" type="button" title="Saved campaigns">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12 6 12 12 16 14"/>
           </svg>
           <span>History</span>
-          <span id="historyCount" class="pill-count">0</span>
-        </button>
-
-        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle dark mode" title="Toggle theme">
-          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-          </svg>
+          <span id="historyCount" class="history-count"></span>
         </button>
       </div>
     </header>
+
+    <section class="page-intro">
+      <h2 class="page-title">Make the scholarship coupon.</h2>
+      <p class="page-lede">Edit the words on the left. The coupon on the right updates as you type, then export it for Canva or download it directly. Generate a batch below when you need many codes.</p>
+    </section>
 
     <!-- Main Workspace -->
     <main class="workspace">
@@ -77,7 +77,8 @@
             <h2>Quick Presets</h2>
           </div>
           <div class="preset-chips" id="presetChips">
-            <button type="button" class="chip active" data-preset="flash">Flash Sale</button>
+            <button type="button" class="chip active" data-preset="scholarship">Scholarship</button>
+            <button type="button" class="chip" data-preset="flash">Flash Sale</button>
             <button type="button" class="chip" data-preset="vip">VIP Member</button>
             <button type="button" class="chip" data-preset="referral">Referral</button>
             <button type="button" class="chip" data-preset="pin">Numeric PIN</button>
@@ -96,11 +97,11 @@
         <!-- Live Sample Preview -->
         <div class="sample-preview-box">
           <div class="sample-preview-header">
-            <span class="label-xs">Live Format Preview</span>
+            <span class="label-xs">Code format</span>
             <span id="entropyBadge" class="entropy-badge strong">Strong • 41.4 bits</span>
           </div>
           <div class="sample-code-row">
-            <code id="sampleCode" class="sample-code">FLASH-A7K9-M2P4</code>
+            <code id="sampleCode" class="sample-code">SCH-A7K9-M2P4</code>
             <button id="refreshSampleBtn" type="button" class="btn-mini-icon" title="Generate new sample" aria-label="Refresh sample">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
@@ -115,7 +116,7 @@
           <div class="grid-2">
             <div class="field">
               <label for="prefixInput">Prefix</label>
-              <input id="prefixInput" type="text" value="FLASH-" maxlength="16" placeholder="e.g. SAVE-" />
+              <input id="prefixInput" type="text" value="SCH-" maxlength="16" placeholder="e.g. SCH-" />
             </div>
             <div class="field">
               <label for="suffixInput">Suffix</label>
@@ -205,21 +206,22 @@
 
           <div class="field">
             <label for="campaignName">Campaign Name</label>
-            <input id="campaignName" type="text" value="Flash Sale 20%" placeholder="e.g. Summer Launch" />
+            <input id="campaignName" type="text" value="Scholarship" placeholder="e.g. Scholarship" />
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="discountType">Discount Type</label>
+              <label for="discountType">Offer</label>
               <select id="discountType">
-                <option value="percent" selected>Percentage (%)</option>
+                <option value="scholarship" selected>Full Scholarship</option>
+                <option value="percent">Percentage (%)</option>
                 <option value="fixed">Fixed Amount ($)</option>
                 <option value="shipping">Free Shipping</option>
                 <option value="bogo">Buy 1 Get 1</option>
               </select>
             </div>
-            <div class="field" id="discountValueField">
-              <label for="discountValue">Discount Value</label>
+            <div class="field hidden" id="discountValueField">
+              <label for="discountValue">Offer value</label>
               <input id="discountValue" type="number" min="1" max="10000" value="20" />
             </div>
           </div>
@@ -251,92 +253,22 @@
             <span>Generate Coupon Batch</span>
           </button>
         </div>
-      </aside>
-
-      <!-- Right Column: Output, Live Voucher Card, Redeem Tester & Table -->
-      <section class="content-area">
-        <!-- Stats & Live Ticket Preview Row -->
-        <div class="hero-grid">
-          <!-- Interactive Voucher Card Studio -->
-          <div class="panel voucher-studio">
-            <div class="voucher-studio-head">
-              <span class="label-xs">Coupon Design Preview</span>
-              <div class="format-toggle" role="group" aria-label="Coupon format">
-                <button type="button" class="btn btn-ghost btn-sm format-btn active" data-format="ticket">Ticket</button>
-                <button type="button" class="btn btn-ghost btn-sm format-btn" data-format="scholarship">Scholarship</button>
-              </div>
-              <div class="theme-swatches" id="cardThemeSwatches" role="group" aria-label="Coupon card theme">
-                <button type="button" class="swatch active" data-card-theme="aurora" title="Aurora"></button>
-                <button type="button" class="swatch" data-card-theme="noir" title="Noir Gold"></button>
-                <button type="button" class="swatch" data-card-theme="emerald" title="Emerald"></button>
-                <button type="button" class="swatch" data-card-theme="sunset" title="Sunset"></button>
-                <button type="button" class="swatch" data-card-theme="ocean" title="Deep Ocean"></button>
-              </div>
-            </div>
-
-            <div class="voucher-card" id="voucherCard" data-card-theme="aurora">
-              <div class="voucher-left">
-                <div class="voucher-brand" id="cardBrand" hidden>
-                  <img class="voucher-logo" id="cardLogo" alt="Brand logo">
-                  <span class="voucher-brand-name" id="cardBrandName"></span>
-                </div>
-                <span class="voucher-kicker" id="cardCampaign">FLASH SALE 20%</span>
-                <div class="voucher-discount" id="cardDiscount">20% OFF</div>
-                <div class="voucher-meta">
-                  <span id="cardExpiry">No expiration</span>
-                  <span>•</span>
-                  <span id="cardUsage">Single use</span>
-                </div>
-              </div>
-              <div class="voucher-divider" aria-hidden="true"></div>
-              <div class="voucher-right">
-                <span class="voucher-code-label">PROMO CODE</span>
-                <button type="button" class="voucher-code-btn" id="cardCodeBtn" title="Click to copy code">
-                  <code id="cardCode">FLASH-A7K9-M2P4</code>
-                </button>
-                <div class="barcode" id="cardBarcode" aria-hidden="true"></div>
-              </div>
-            </div>
-
-            <div class="scholarship-card" id="scholarshipCard" hidden>
-              <img class="sch-logo" id="schLogo" alt="Brand logo" hidden>
-              <div class="sch-brand" id="schBrand"></div>
-              <div class="sch-subtitle" id="schSubtitleOut"></div>
-              <div class="sch-title" id="schTitleOut"></div>
-              <div class="sch-badge"><span id="schBadgeStar">★</span><img id="schBadgeLogo" alt="" hidden></div>
-              <p class="sch-desc" id="schDescOut"></p>
-              <div class="sch-label" id="schLabelOut"></div>
-              <div class="sch-holder" id="schHolderOut"></div>
-              <div class="sch-meta">
-                <div><strong>Valid Until</strong><span id="schValidOut"></span></div>
-                <div><strong>Upload at</strong><span id="schUploadOut"></span></div>
-              </div>
-              <div class="sch-terms-title">Terms &amp; Conditions</div>
-              <p class="sch-terms" id="schTermsOut"></p>
-              <div class="sch-footer" id="schFooterOut"></div>
-            </div>
-
-            <div class="scholarship-fields" id="scholarshipFields" hidden>
+        <section class="section wording-section"><div class="section-head"><h2>Coupon wording</h2></div><p class="section-hint">These words appear on the coupon. It updates as you type.</p>
+            <div class="scholarship-fields" id="scholarshipFields">
               <label>Subtitle <input type="text" id="schSubtitle"></label>
               <label>Title <input type="text" id="schTitle"></label>
               <label>Description <textarea id="schDesc" rows="3"></textarea></label>
               <label>Holder label <input type="text" id="schLabel"></label>
-              <label>Holder name / code <input type="text" id="schHolder" placeholder="Leave empty to use coupon code"></label>
+              <label>Holder name / code <input type="text" id="schHolder" placeholder="Name, or leave empty to use the code"></label>
               <label>Valid until <input type="text" id="schValid"></label>
               <label>Upload at <input type="text" id="schUpload"></label>
               <label>Terms <textarea id="schTerms" rows="3"></textarea></label>
               <label>Footer <input type="text" id="schFooter"></label>
-              <label>Accent color <input type="color" id="schAccent" value="#3ee06f"></label>
-              <div class="sch-export-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="exportToCanvaBtn">Export to Canva</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="exportCanvaSvgBtn">Download SVG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="downloadSchPngBtn">Download PNG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="downloadSchJpegBtn">Download JPEG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="exportCanvaCsvBtn">Canva Bulk CSV</button>
-              </div>
-              <p class="sch-export-note">Export to Canva opens your Canva Brand Kit with no download. Ungroup the coupon in a design to edit each text. For many coupons, use Bulk Create with the CSV.</p>
+              <label>Accent color <input type="color" id="schAccent" value="#a87c1f"></label>
             </div>
 
+</section>
+        <section class="section brand-section"><div class="section-head"><h2>Brand</h2></div><p class="section-hint">Your logo sits at the top of the coupon. Assets stay in this browser.</p>
             <div class="brand-logo-bar">
               <span class="label-xs">Brand Logo</span>
               <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
@@ -359,28 +291,103 @@
               <div class="brandkit-colors">
                 <span class="label-xs">Brand colors</span>
                 <div class="brandkit-swatches" id="brandKitSwatches"></div>
-                <input type="color" id="brandKitColorInput" value="#3ee06f">
+                <input type="color" id="brandKitColorInput" value="#a87c1f">
                 <button type="button" class="btn btn-ghost btn-sm" id="brandKitAddColorBtn">Add color</button>
               </div>
               <p class="sch-export-note">Brand colors are preloaded. Assets are saved only in this browser — upload logos/graphics from your Canva Brand Kit here. Click an asset to use it as the coupon logo; click a color to use it as the scholarship accent. Brand fonts: Futura 100 MYA, Lexend, Futura PT.</p>
             </div>
 
-            <div class="design-export-bar">
-              <span class="label-xs">Export for Canva / Figma</span>
+</section>
+      </aside>
+
+      <!-- Right Column: Output, Live Voucher Card, Redeem Tester & Table -->
+      <section class="content-area">
+        <!-- Stats & Live Ticket Preview Row -->
+        <div class="hero-grid">
+          <!-- Interactive Voucher Card Studio -->
+          <div class="panel voucher-studio">
+            <div class="voucher-studio-head">
+              <span class="label-xs">Your coupon</span>
+              <div class="format-toggle" role="group" aria-label="Coupon format">
+                <button type="button" class="btn btn-ghost btn-sm format-btn" data-format="ticket">Ticket</button>
+                <button type="button" class="btn btn-ghost btn-sm format-btn active" data-format="scholarship">Scholarship</button>
+              </div>
+              <span id="themeSwatchesWrap" hidden><span class="label-xs">Ticket colour</span><div class="theme-swatches" id="cardThemeSwatches" role="group" aria-label="Coupon card theme">
+                <button type="button" class="swatch active" data-card-theme="aurora" title="Ticket colour: Slate"></button>
+                <button type="button" class="swatch" data-card-theme="noir" title="Ticket colour: Ink"></button>
+                <button type="button" class="swatch" data-card-theme="emerald" title="Ticket colour: Green"></button>
+                <button type="button" class="swatch" data-card-theme="sunset" title="Ticket colour: Clay"></button>
+                <button type="button" class="swatch" data-card-theme="ocean" title="Ticket colour: Teal"></button>
+              </div></span>
+            </div>
+
+            <div class="voucher-card" id="voucherCard" data-card-theme="aurora" hidden>
+              <div class="voucher-left">
+                <div class="voucher-brand" id="cardBrand" hidden>
+                  <img class="voucher-logo" id="cardLogo" alt="Brand logo">
+                  <span class="voucher-brand-name" id="cardBrandName"></span>
+                </div>
+                <span class="voucher-kicker" id="cardCampaign">Scholarship</span>
+                <div class="voucher-discount" id="cardDiscount">Full Scholarship</div>
+                <div class="voucher-meta">
+                  <span id="cardExpiry">No expiration</span>
+                  <span>•</span>
+                  <span id="cardUsage">Single use</span>
+                </div>
+              </div>
+              <div class="voucher-divider" aria-hidden="true"></div>
+              <div class="voucher-right">
+                <span class="voucher-code-label">Promo code</span>
+                <button type="button" class="voucher-code-btn" id="cardCodeBtn" title="Click to copy code">
+                  <code id="cardCode">SCH-A7K9-M2P4</code>
+                </button>
+                <div class="barcode" id="cardBarcode" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="scholarship-card" id="scholarshipCard">
+              <img class="sch-logo" id="schLogo" alt="Brand logo" hidden>
+              <div class="sch-brand" id="schBrand"></div>
+              <div class="sch-subtitle" id="schSubtitleOut"></div>
+              <div class="sch-title" id="schTitleOut"></div>
+              <div class="sch-badge"><span id="schBadgeStar">★</span><img id="schBadgeLogo" alt="" hidden></div>
+              <p class="sch-desc" id="schDescOut"></p>
+              <div class="sch-label" id="schLabelOut"></div>
+              <div class="sch-holder" id="schHolderOut"></div>
+              <div class="sch-meta">
+                <div><strong>Valid Until</strong><span id="schValidOut"></span></div>
+                <div><strong>Upload at</strong><span id="schUploadOut"></span></div>
+              </div>
+              <div class="sch-terms-title">Terms &amp; Conditions</div>
+              <p class="sch-terms" id="schTermsOut"></p>
+              <div class="sch-footer" id="schFooterOut"></div>
+            </div>
+
+            <div class="design-export-bar" id="exportZone">
+              <div class="export-zone-head"><span class="label-xs" id="exportZoneLabel">Export this coupon</span>
+              <p class="export-help">Canva: open Brand Kit or download an editable SVG / Bulk CSV for many coupons. Image: PNG or JPEG of this coupon. Ticket files: card and code badge for the ticket format. Batch files are in the ledger below.</p></div>
               <div class="design-export-actions">
-                <button type="button" class="btn btn-ghost btn-sm" id="downloadPngBtn" title="Download high-res 2x PNG voucher card">Card PNG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="downloadSvgBtn" title="Download editable vector SVG voucher card">Card SVG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="downloadBadgeSvgBtn" title="Download transparent Code + Barcode SVG badge">Code Badge SVG</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="printCardBtn" title="Print voucher">Print</button>
+                <button type="button" class="btn btn-primary btn-sm" id="exportToCanvaBtn">Export to Canva</button><button type="button" class="btn btn-ghost btn-sm" id="exportCanvaSvgBtn">Download SVG</button><button type="button" class="btn btn-ghost btn-sm" id="downloadSchPngBtn">Download PNG</button><button type="button" class="btn btn-ghost btn-sm" id="downloadSchJpegBtn">Download JPEG</button><button type="button" class="btn btn-ghost btn-sm" id="exportCanvaCsvBtn">Canva Bulk CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadPngBtn" title="Ticket card PNG">Ticket PNG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadSvgBtn" title="Ticket card SVG">Ticket SVG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadBadgeSvgBtn" title="Code badge SVG">Code Badge SVG</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="printCardBtn" title="Print coupon">Print</button>
               </div>
             </div>
           </div>
+          </div>
 
+        </div>
+
+      </section>
+    </main>
+    <section class="batch-ledger" aria-label="Generated codes">
+      <div class="batch-head"><h2>Batch ledger</h2><p>Every generated code, its status, and the exports for bulk work.</p></div>
           <!-- KPI Summary & Redeem Simulator -->
           <div class="panel stats-panel">
             <div class="kpi-row">
               <div class="kpi">
-                <span class="kpi-label">Generated</span>
+                <span class="kpi-label">Codes made</span>
                 <strong class="kpi-val" id="statTotal">0</strong>
               </div>
               <div class="kpi">
@@ -394,16 +401,14 @@
             </div>
 
             <div class="redeem-box">
-              <label for="redeemInput" class="label-xs">Live Code Validator &amp; Redeem Simulator</label>
+              <label for="redeemInput" class="label-xs">Check a code</label>
               <form id="redeemForm" class="redeem-form">
-                <input id="redeemInput" type="text" placeholder="Paste or type a coupon code..." autocomplete="off" class="mono-input" />
+                <input id="redeemInput" type="text" placeholder="Paste a code to check it" autocomplete="off" class="mono-input" />
                 <button type="submit" class="btn btn-secondary">Redeem</button>
               </form>
               <div id="redeemResult" class="redeem-result" aria-live="polite"></div>
             </div>
           </div>
-        </div>
-
         <!-- Generated Codes Table Panel -->
         <div class="panel table-panel">
           <div class="table-toolbar">
@@ -433,7 +438,7 @@
           </div>
 
           <div class="canva-tip">
-            <span><strong>Designing in Canva?</strong> Download <strong>Canva Bulk CSV</strong> and upload it in <em>Canva → Apps → Bulk Create</em> to auto-generate unique coupon cards, or export any selected code as <strong>SVG / PNG</strong> above.</span>
+            <span><strong>Many coupons in Canva?</strong> Use <strong>Canva Bulk CSV</strong> here for the whole batch (Canva → Apps → Bulk Create). Single-coupon files are in the export zone under the coupon above.</span>
           </div>
 
           <div class="table-wrap">
@@ -467,8 +472,8 @@
             </div>
           </div>
         </div>
-      </section>
-    </main>
+    </section>
+
   </div>
 
   <!-- Saved Campaigns History Drawer -->
